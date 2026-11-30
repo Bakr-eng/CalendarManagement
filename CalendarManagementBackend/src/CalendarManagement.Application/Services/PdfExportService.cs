@@ -19,37 +19,38 @@ public class PdfExportService : IPdfExportService
             page.Margin(30);
 
             page.Header()
-                .Text("Activity Sheet")
-                .FontSize(20)
-                .Bold();
+                .Text("Aktivitetsrapport")
+                .FontSize(24)
+                .SemiBold();
+                
 
             page.Content()
                 .PaddingTop(20)
                 .Column(column =>
                 {
                     column.Item()
-                        .Text("Activity Details")
+                        .Text("Aktivitetsinformation")
                         .FontSize(16)
                         .Bold();
 
                     column.Item().PaddingTop(10);
 
-                    column.Item().Text($"Activity ID: {activity.Id}");
+                    column.Item().Text($"Aktivitets ID: {activity.Id}");
 
                     column.Item().Text(
-                        $"Type: {activity.Type}");
+                        $"Typ: {activity.Type}");
 
                     column.Item().Text(
-                        $"Date: {activity.Date:yyyy-MM-dd}");
+                        $"Datum: {activity.Date:yyyy-MM-dd}");
 
                     column.Item().Text(
-                        $"Responsible Person: {activity.ResponsiblePersonName ?? "Not assigned"}");
+                        $"Ansvarig person: {activity.ResponsiblePersonName ?? "Inte tilldelad"}");
 
                     column.Item().Text(
-                        $"Customer: {activity.CustomerName ?? "No customer"}");
+                        $"Kund: {activity.CustomerName ?? "Ingen kund"}");
 
                     var locationText =
-                        activity.LocationName ?? "No location";
+                        activity.LocationName ?? "Ingen plats";
 
                     if (!string.IsNullOrWhiteSpace(activity.LocationCity))
                     {
@@ -57,12 +58,12 @@ public class PdfExportService : IPdfExportService
                     }
 
                     column.Item().Text(
-                        $"Location: {locationText}");
+                        $"Plats: {locationText}");
 
                     column.Item().PaddingTop(20);
 
                     column.Item()
-                        .Text("Checklist")
+                        .Text("Checklista")
                         .FontSize(16)
                         .Bold();
 
@@ -80,7 +81,7 @@ public class PdfExportService : IPdfExportService
                         foreach (var item in section)
                         {
                             var marker = item.Completed
-                                ? "[X]"
+                                ? "[x]"
                                 : "[ ]";
 
                             column.Item().Text(

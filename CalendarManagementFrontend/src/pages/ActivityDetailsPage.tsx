@@ -71,6 +71,31 @@ const getOverallStatus = () => {
 
   return "NotStarted";
 };
+const handleExportPdf = async () => {
+  try {
+    const response = await fetch(`/api/activities/${id}/pdf`);
+
+    if (!response.ok) {
+      throw new Error("Failed to export PDF");
+    }
+
+    const blob = await response.blob();
+
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `activity-${id}.pdf`;
+
+    document.body.appendChild(link);
+    link.click();
+
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error("PDF export failed:", error);
+  }
+};
 
 const overallStatus = getOverallStatus();
 
@@ -125,7 +150,7 @@ const overallStatus = getOverallStatus();
         <h2>Aktivitet #{activity.id}</h2>
         <button
           type="button"
-         onClick={() => console.log("Export PDF")}
+          onClick={handleExportPdf}
         >
          Export PDF
          </button>
