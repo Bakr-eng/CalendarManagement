@@ -7,7 +7,7 @@ namespace CalendarManagement.Application.Services;
 
 public class ActivityService(
     IActivityRepository repository,
-    IUserRepository userRepository,
+    IPersonRepository personRepository,
     ICustomerRepository customerRepository,
     ILocationRepository locationRepository) : IActivityService
 {
@@ -52,7 +52,7 @@ public class ActivityService(
         }
 
         if (request.ResponsiblePersonId.HasValue &&
-            await userRepository.GetByIdAsync(request.ResponsiblePersonId.Value, ct) is null)
+            await personRepository.GetByIdAsync(request.ResponsiblePersonId.Value, ct) is null)
         {
             errors["responsiblePersonId"] = ["Den valda personen finns inte."];
         }

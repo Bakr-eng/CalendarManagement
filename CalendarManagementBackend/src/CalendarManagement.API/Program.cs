@@ -29,8 +29,8 @@ builder.Services.AddDbContext<CalendarDbContext>(options =>
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 
-// Users
-builder.Services.AddScoped<IUserRepository, UserRepository>();
+// Persons
+builder.Services.AddScoped<IPersonRepository, PersonRepository>();
 
 // Activities
 builder.Services.AddScoped<IActivityRepository, ActivityRepository>();
@@ -112,7 +112,7 @@ app.MapControllers();
 app.MapActivityEndpoints();
 app.MapCustomerEndpoints();
 app.MapLocationEndpoints();
-app.MapUserEndpoints();
+app.MapPersonEndpoints();
 app.MapChecklistItemEndpoints();
 app.MapAttachmentEndpoints();
 

@@ -197,7 +197,7 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                     b.ToTable("Locations");
                 });
 
-            modelBuilder.Entity("CalendarManagement.Domain.Entities.User", b =>
+            modelBuilder.Entity("CalendarManagement.Domain.Entities.Person", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -211,7 +211,7 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("Persons");
                 });
 
             modelBuilder.Entity("CalendarManagement.Domain.Entities.Activity", b =>
@@ -226,7 +226,7 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                         .HasForeignKey("LocationId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("CalendarManagement.Domain.Entities.User", "ResponsiblePerson")
+                    b.HasOne("CalendarManagement.Domain.Entities.Person", "ResponsiblePerson")
                         .WithMany()
                         .HasForeignKey("ResponsiblePersonId");
 
