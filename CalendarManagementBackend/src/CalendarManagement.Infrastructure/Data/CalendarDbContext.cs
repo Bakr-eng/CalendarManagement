@@ -1,9 +1,11 @@
 ﻿using CalendarManagement.Domain.Entities;
+using CalendarManagement.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace CalendarManagement.Infrastructure.Data;
 
-public class CalendarDbContext(DbContextOptions<CalendarDbContext> options) : DbContext(options)
+public class CalendarDbContext(DbContextOptions<CalendarDbContext> options) : IdentityDbContext<AppUser>(options)
 {
     public DbSet<Activity> Activities => Set<Activity>();
     public DbSet<Customer> Customers => Set<Customer>();
@@ -11,12 +13,12 @@ public class CalendarDbContext(DbContextOptions<CalendarDbContext> options) : Db
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<ChecklistItem> ChecklistItems => Set<ChecklistItem>();
     public DbSet<ActivityAttachment> ActivityAttachments => Set<ActivityAttachment>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
         // Hämtar alla IEntityTypeConfiguration-filer automatiskt
         builder.ApplyConfigurationsFromAssembly(typeof(CalendarDbContext).Assembly);
-       
     }
 }
