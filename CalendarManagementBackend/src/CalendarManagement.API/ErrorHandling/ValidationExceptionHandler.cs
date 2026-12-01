@@ -14,7 +14,6 @@ namespace CalendarManagement.API.ErrorHandling
             {
                 return false;
             }
-
             var result = TypedResults.ValidationProblem(validationException.Errors);
             await result.ExecuteAsync(httpContext);
 

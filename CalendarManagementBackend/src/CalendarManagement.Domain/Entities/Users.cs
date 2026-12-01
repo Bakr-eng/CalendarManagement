@@ -1,5 +1,4 @@
-﻿
-namespace CalendarManagement.Domain.Entities
+﻿namespace CalendarManagement.Domain.Entities
 {
     public class User
     {

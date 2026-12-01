@@ -19,7 +19,6 @@ namespace CalendarManagement.Tests.Services
             _service = new LocationService(_repositoryMock.Object);
         }
 
-
         // ---------- GetAllAsync ----------
         [Fact]
         public async Task GetAllAsync_ReturnsAllLocations()
@@ -52,7 +51,6 @@ namespace CalendarManagement.Tests.Services
             Assert.Empty(result);
         }
 
-
         // ---------- GetByIdAsync ----------
         [Fact]
         public async Task GetByIdAsync_ExistingId_ReturnsLocation()
@@ -78,7 +76,6 @@ namespace CalendarManagement.Tests.Services
             Assert.Null(result);
         }
 
-
         // ---------- CreateAsync ----------
         [Fact]
         public async Task CreateAsync_ValidRequest_ReturnsCreatedLocation()
@@ -97,7 +94,6 @@ namespace CalendarManagement.Tests.Services
                 repo => repo.AddAsync(It.IsAny<Location>(), It.IsAny<CancellationToken>()),
                 Times.Once);
         }
-
 
         [Theory]
         [InlineData("")]
@@ -132,8 +128,6 @@ namespace CalendarManagement.Tests.Services
                 repo => repo.AddAsync(It.IsAny<Location>(), It.IsAny<CancellationToken>()),
                 Times.Never);
         }
-
-
 
         // ---------- UpdateAsync ----------
 
@@ -194,10 +188,6 @@ namespace CalendarManagement.Tests.Services
                 Times.Never);
         }
 
-       
-
-       
-
         // ---------- DeleteAsync ----------
 
         [Fact]
@@ -229,7 +219,5 @@ namespace CalendarManagement.Tests.Services
             // Assert
             Assert.False(result);
         }
-
-
     }
 }

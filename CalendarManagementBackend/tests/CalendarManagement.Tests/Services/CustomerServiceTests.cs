@@ -188,8 +188,6 @@ public class CustomerServiceTests
             Times.Once);
     }
 
-   
-
     [Fact]
     public async Task CreateAsync_WhenOptionalFieldsAreNull_KeepsThemNull()
     {
@@ -231,8 +229,6 @@ public class CustomerServiceTests
             r => r.AddAsync(It.IsAny<Customer>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
-
-
 
     // ---------- UpdateAsync ----------
 
@@ -301,8 +297,6 @@ public class CustomerServiceTests
             r => r.UpdateAsync(It.IsAny<Customer>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
-
-   
 
     // ---------- DeleteAsync ----------
 
