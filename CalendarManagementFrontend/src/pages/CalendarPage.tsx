@@ -71,10 +71,25 @@ function CalendarPage() {
     },
   }));
   const handleMonthPdfExport = () => {
-  console.log({
-    year: currentDate.getFullYear(),
-    month: currentDate.getMonth() + 1,
-  });
+  fetch(
+    `/api/activities/month/pdf?year=${currentDate.getFullYear()}&month=${currentDate.getMonth() + 1}`
+  )
+    .then((res) => res.blob())
+.then((blob) => {
+  const url = window.URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download =
+    `month-${currentDate.getFullYear()}-${currentDate.getMonth() + 1}.pdf`;
+
+  document.body.appendChild(link);
+  link.click();
+
+  link.remove();
+  window.URL.revokeObjectURL(url);
+})
+.catch((err) => console.error(err));
 };
 
   return (

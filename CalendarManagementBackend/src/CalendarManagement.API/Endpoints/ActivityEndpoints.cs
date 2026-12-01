@@ -60,15 +60,32 @@ public static class ActivityEndpoints
         "application/pdf",
         $"activity-{id}.pdf");
 });
-group.MapGet("/month/pdf", (
+group.MapGet("/month/pdf", async (
     int year,
-    int month) =>
+    int month,
+    IActivityService activityService,
+    IPdfExportService pdfService,
+    CancellationToken ct) =>
 {
-    return Results.Ok(new
-    {
-        Year = year,
-        Month = month
-    });
+    var activities = await activityService.GetAllAsync(
+        new ActivityFilter(
+            null,
+            null,
+            null,
+            null,
+            year,
+            month),
+        ct);
+
+    var pdf = pdfService.GenerateMonthPdf(
+        activities,
+        year,
+        month);
+
+    return Results.File(
+        pdf,
+        "application/pdf",
+        $"month-{year}-{month:D2}.pdf");
 });
 
         group.MapPost("/", async (

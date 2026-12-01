@@ -100,4 +100,33 @@ public class PdfExportService : IPdfExportService
         });
     }).GeneratePdf();
 }
+
+public byte[] GenerateMonthPdf(
+    List<ActivityDto> activities,
+    int year,
+    int month)
+{
+    return Document.Create(container =>
+    {
+        container.Page(page =>
+        {
+            page.Margin(30);
+
+            page.Header()
+                .Text($"Månadsrapport {year}-{month:D2}")
+                .FontSize(24)
+                .SemiBold();
+
+            page.Content()
+                .Column(column =>
+                {
+                    foreach (var activity in activities)
+                    {
+                        column.Item().Text(
+                            $"{activity.Date:yyyy-MM-dd} - {activity.Type}");
+                    }
+                });
+        });
+    }).GeneratePdf();
+}
 }

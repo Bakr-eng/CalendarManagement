@@ -8,4 +8,9 @@ public interface IPdfExportService
     byte[] GenerateActivityPdf(
         ActivityDto activity,
         List<ChecklistItem> checklistItems);
+
+    byte[] GenerateMonthPdf(
+        List<ActivityDto> activities,
+        int year,
+        int month);
 }
