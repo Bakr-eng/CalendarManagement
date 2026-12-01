@@ -30,6 +30,15 @@ public class ActivityRepository(CalendarDbContext db) : IActivityRepository
         {
             query = query.Where(a => a.ResponsiblePersonId == filter.ResponsiblePersonId);
         }
+        if (filter.Year.HasValue)
+        {
+           query = query.Where(a => a.Date.Year == filter.Year.Value);
+        }
+
+        if (filter.Month.HasValue)
+        {
+           query = query.Where(a => a.Date.Month == filter.Month.Value);
+        }
 
         if (!string.IsNullOrWhiteSpace(filter.Search)) // Om sökfältet inte är tomt, filtrera på sökord
         {

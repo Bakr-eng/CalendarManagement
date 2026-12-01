@@ -12,9 +12,9 @@ public static class ActivityEndpoints
             .WithTags("Activities");
 
         group.MapGet("/", async (
-      [AsParameters] ActivityFilter filter,
-      IActivityService service,
-      CancellationToken ct) =>
+            [AsParameters] ActivityFilter filter,
+            IActivityService service,
+            CancellationToken ct) =>
         {
             var activities = await service.GetAllAsync(filter, ct);
 
@@ -33,6 +33,60 @@ public static class ActivityEndpoints
                 : Results.Ok(activity);
         })
         .WithName("GetActivityById");
+
+        group.MapGet("/{id:int}/pdf", async (
+    int id,
+    IActivityService activityService,
+    IChecklistItemService checklistItemService,
+    IPdfExportService pdfService,
+    CancellationToken ct) =>
+{
+    var activity = await activityService.GetByIdAsync(id, ct);
+
+    if (activity is null)
+    {
+        return Results.NotFound();
+    }
+
+    var checklistItems =
+        await checklistItemService.GetByActivityIdAsync(id, ct);
+
+    var pdf = pdfService.GenerateActivityPdf(
+        activity,
+        checklistItems);
+
+    return Results.File(
+        pdf,
+        "application/pdf",
+        $"activity-{id}.pdf");
+});
+group.MapGet("/month/pdf", async (
+    int year,
+    int month,
+    IActivityService activityService,
+    IPdfExportService pdfService,
+    CancellationToken ct) =>
+{
+    var activities = await activityService.GetAllAsync(
+        new ActivityFilter(
+            null,
+            null,
+            null,
+            null,
+            year,
+            month),
+        ct);
+
+    var pdf = pdfService.GenerateMonthPdf(
+        activities,
+        year,
+        month);
+
+    return Results.File(
+        pdf,
+        "application/pdf",
+        $"month-{year}-{month:D2}.pdf");
+});
 
         group.MapPost("/", async (
             CreateActivityRequest request,

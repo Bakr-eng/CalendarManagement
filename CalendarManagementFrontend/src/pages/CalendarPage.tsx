@@ -40,6 +40,7 @@ function CalendarPage() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   // Ökas när en aktivitet har skapats, så att listan hämtas igen
   const [reloadKey, setReloadKey] = useState(0);
+  const [currentDate, setCurrentDate] = useState(new Date());
 
   const hasFilter =
     !!filter.search?.trim() || !!filter.customerId || !!filter.locationId || !!filter.responsiblePersonId;
@@ -78,6 +79,27 @@ function CalendarPage() {
       responsiblePersonName: activity.responsiblePersonName,
     },
   }));
+  const handleMonthPdfExport = () => {
+  fetch(
+    `/api/activities/month/pdf?year=${currentDate.getFullYear()}&month=${currentDate.getMonth() + 1}`
+  )
+    .then((res) => res.blob())
+.then((blob) => {
+  const url = window.URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download =
+    `month-${currentDate.getFullYear()}-${currentDate.getMonth() + 1}.pdf`;
+
+  document.body.appendChild(link);
+  link.click();
+
+  link.remove();
+  window.URL.revokeObjectURL(url);
+})
+.catch((err) => console.error(err));
+};
 
   return (
     <div className="calendar-page">
@@ -99,6 +121,11 @@ function CalendarPage() {
           onSelect={(activity) => navigate(`/activities/${activity.id}`)}
         />
       )}
+      <button
+        onClick={handleMonthPdfExport}
+      >
+          Exportera månad till PDF
+      </button>
 
       <FullCalendar
         // Ny key = kalendern byggs om, så att rätt startvy används
@@ -109,6 +136,10 @@ function CalendarPage() {
         // Mobil: en lista över veckan. Dator: hela månaden.
         initialView={isMobile ? "listWeek" : "dayGridMonth"}
         displayEventTime={false}
+        
+        datesSet={(dateInfo) => {
+          setCurrentDate(dateInfo.view.currentStart);
+        }}
         // Kortare rubrik i mobilen: "30 nov.–6 dec." i stället för "30 november–6 december 2026"
         titleFormat={isMobile ? { month: "short", day: "numeric" } : undefined}
         headerToolbar={
@@ -152,6 +183,7 @@ function CalendarPage() {
                 setSelectedDate(null);
                 setReloadKey((key) => key + 1);
               }}
+              
             />
           </div>
         </div>

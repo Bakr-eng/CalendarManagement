@@ -6,4 +6,6 @@ public record ActivityFilter(
     string? Search,
     int? CustomerId,
     int? LocationId,
-    int? ResponsiblePersonId);
+    int? ResponsiblePersonId,
+    int? Year,
+    int? Month);
