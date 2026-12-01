@@ -9,7 +9,7 @@ public class Activity
     public string Type { get; set; } = string.Empty;
 
     public int? ResponsiblePersonId { get; set; }
-    public User? ResponsiblePerson { get; set; } // Navigation property för related User entity
+    public Person? ResponsiblePerson { get; set; } // Navigation property för related Person entity
 
     public int? CustomerId { get; set; }
     public Customer? Customer { get; set; } // Navigation property för related Customer entity

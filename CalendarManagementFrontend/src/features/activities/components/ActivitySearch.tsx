@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CustomerSelect } from "../../customers/components/CustomerSelect";
 import { LocationSelect } from "../../locations/components/LocationSelect";
 import type { ActivityFilter } from "../services/activityService";
-import { getUsers, type User } from "../services/userService";
+import { getUsers, type User } from "../services/personService";
 import "./activities.css";
 
 interface ActivitySearchProps {
