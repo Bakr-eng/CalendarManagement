@@ -1,17 +1,18 @@
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
-import { sections, type Section, type SectionStatuses } from "../activitySections";
+import { sections, type Section,} from "../activitySections";
 import "./ActivityDetailsLayout.css";
 import SectionInformationFields from "./SectionInformationFields";
 import { getChecklistStatus } from "../services/checklistStatus";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import ActivityOverviewSections from "./ActivityOverviewSections";
+import ActivityAttachments from "./ActivityAttachments";
 
 type Props = {
   children: ReactNode;
   activeSection: Section;
   onSectionChange: (section: Section) => void;
-  sectionStatuses: SectionStatuses;
 };
 
 function getStatusIcon(status?: string) {
@@ -41,7 +42,6 @@ export default function ActivityDetailsLayout({
   children,
   activeSection,
   onSectionChange,
-  sectionStatuses,
 }: Props) {
 
 
@@ -149,31 +149,42 @@ useEffect(() => {
                 onClick={() => onSectionChange(section.id)}
               >
                 {/* Bara sektioner med checklista har en statusprick */}
-                {section.checklistTitle &&
-                  `${getStatusIcon(  informationStatuses[section.id] ??
-                  sectionStatuses[section.checklistTitle]?.status
-                )} `}
+               {informationSections[section.id] && getStatusIcon(informationStatuses[section.id])}
                 {section.label}
               </button>
             ))}
           </nav>
         </aside>
 
-        <main className="activity-main">
-          {selectedInformation ? (
-            <SectionInformationFields
-              key={activeSection}
-              section={selectedInformation.section}
-              title={selectedInformation.title}
-              onSaved={(status) => {
-                setInformationStatuses(previous => ({...previous,[activeSection]: status
-                }));
-              }}
+        
+      <main className="activity-main">
+        {selectedInformation ? (
+          <SectionInformationFields
+            key={activeSection}
+            section={selectedInformation.section}
+            title={selectedInformation.title}
+            onSaved={(status) => {
+              setInformationStatuses(previous => ({
+                ...previous,
+                [activeSection]: status
+              }));
+            }}
+          />
+        ) : activeSection === "overview" ? (
+          <>
+            {children}
+
+            <ActivityOverviewSections
+              activityId={activityId}
+              onOpenSection={onSectionChange}
             />
-          ) : (
-            children
-          )}
-        </main>
+
+            <ActivityAttachments />
+          </>
+        ) : (
+          children
+        )}
+      </main>
       </div>
     </>
   );
