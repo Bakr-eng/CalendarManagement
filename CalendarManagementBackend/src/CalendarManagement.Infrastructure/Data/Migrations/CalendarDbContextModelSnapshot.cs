@@ -99,6 +99,43 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                     b.ToTable("ActivityAttachments");
                 });
 
+            modelBuilder.Entity("CalendarManagement.Domain.Entities.ActivityInformationField", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FieldKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("ManuallyCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Section")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId", "Section", "FieldKey")
+                        .IsUnique();
+
+                    b.ToTable("ActivityInformationFields");
+                });
+
             modelBuilder.Entity("CalendarManagement.Domain.Entities.ChecklistItem", b =>
                 {
                     b.Property<int>("Id")
@@ -450,6 +487,17 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                         .HasForeignKey("ActivityId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CalendarManagement.Domain.Entities.ActivityInformationField", b =>
+                {
+                    b.HasOne("CalendarManagement.Domain.Entities.Activity", "Activity")
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
                 });
 
             modelBuilder.Entity("CalendarManagement.Domain.Entities.ChecklistItem", b =>

@@ -7,7 +7,7 @@ export function getChecklistStatus(
   totalItems: number,
   completedItems: number
 ) {
-  if (totalItems === 0) {
+  if (totalItems === 0 || completedItems === 0) {
     return {
       status: "NotStarted" as ChecklistStatus,
       text: "Ej påbörjad",

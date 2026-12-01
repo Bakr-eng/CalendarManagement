@@ -53,10 +53,15 @@ builder.Services.AddScoped<IChecklistItemService, ChecklistItemService>();
 
 // PDF Export
 builder.Services.AddScoped<IPdfExportService, PdfExportService>();
+
 // Attachments
 builder.Services.AddScoped<IAttachmentRepository, AttachmentRepository>();
 builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 builder.Services.AddSingleton<IAttachmentStorage, LocalAttachmentStorage>();
+
+// Information Fields
+builder.Services.AddScoped< IInformationFieldRepository, InformationFieldRepository>();
+builder.Services.AddScoped<IInformationFieldService, InformationFieldService>();
 
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
@@ -129,6 +134,7 @@ app.MapCustomerEndpoints();
 app.MapLocationEndpoints();
 app.MapPersonEndpoints();
 app.MapChecklistItemEndpoints();
+app.MapInformationFieldEndpoints();
 app.MapAttachmentEndpoints();
 
 // ---------- Start ----------
