@@ -1,62 +1,32 @@
 import { Link } from "react-router-dom";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { sections, type Section, type SectionStatuses } from "../activitySections";
 import "./ActivityDetailsLayout.css";
-import ActivityAttachments from "./ActivityAttachments";
-
-type Section =
-  | "overview"
-  | "schedule"
-  | "hotel"
-  | "travel"
-  | "technical"
-  | "contact"
-  | "venue"
-  | "attachments";
-
-const sections: { id: Section; label: string }[] = [
-  { id: "overview", label: "Översikt" },
-  { id: "schedule", label: "Dagschema" },
-  { id: "hotel", label: "Hotell" },
-  { id: "travel", label: "Resa" },
-  { id: "technical", label: "Teknik" },
-  { id: "contact", label: "Kontakt" },
-  { id: "venue", label: "Plats" },
-  { id: "attachments", label: "Bilagor" },
-];
 
 type Props = {
   children: ReactNode;
-  sectionStatuses: Record<
-    string,
-    {
-      status: string;
-      itemCount: number;
-    }
-  >;
+  activeSection: Section;
+  onSectionChange: (section: Section) => void;
+  sectionStatuses: SectionStatuses;
 };
+
+function getStatusIcon(status?: string) {
+  switch (status) {
+    case "Complete":
+      return "🟢";
+    case "InProgress":
+      return "🟠";
+    default:
+      return "🔴";
+  }
+}
 
 export default function ActivityDetailsLayout({
   children,
+  activeSection,
+  onSectionChange,
   sectionStatuses,
 }: Props) {
-  const [activeSection, setActiveSection] =
-    useState<Section>("overview");
-
-  const selected = sections.find(
-    section => section.id === activeSection
-  );
-
-  const getStatusIcon = (status?: string) => {
-    switch (status) {
-      case "Complete":
-        return "🟢";
-      case "InProgress":
-        return "🟠";
-      default:
-        return "🔴";
-    }
-  };
-
   return (
     <>
       <header className="activity-topbar">
@@ -70,53 +40,26 @@ export default function ActivityDetailsLayout({
           <h2>Aktivitet</h2>
 
           <nav aria-label="Aktivitetsmeny">
-            {sections.map(section => (
+            {sections.map((section) => (
               <button
                 key={section.id}
                 type="button"
                 className={
-                  activeSection === section.id
-                    ? "activity-nav-item active"
-                    : "activity-nav-item"
+                  activeSection === section.id ? "activity-nav-item active" : "activity-nav-item"
                 }
-                onClick={() => setActiveSection(section.id)}
+                aria-current={activeSection === section.id ? "page" : undefined}
+                onClick={() => onSectionChange(section.id)}
               >
-                {getStatusIcon(
-                  section.label === "Hotell"
-                    ? sectionStatuses["Hotell"]?.status
-                    : section.label === "Dagschema"
-                    ? sectionStatuses["Dagsschema"]?.status
-                    : section.label === "Resa"
-                    ? sectionStatuses["Resa"]?.status 
-                    : section.label === "Teknik"
-                    ? sectionStatuses["Teknik"]?.status
-                    : section.label === "Kontakt"
-                    ? sectionStatuses["Kontakt"]?.status
-                    : section.label === "Plats"
-                    ? sectionStatuses["Plats"]?.status
-                    : undefined
-                )}{" "}
+                {/* Bara sektioner med checklista har en statusprick */}
+                {section.checklistTitle &&
+                  `${getStatusIcon(sectionStatuses[section.checklistTitle]?.status)} `}
                 {section.label}
               </button>
             ))}
           </nav>
         </aside>
 
-        <main className="activity-main">
-          {activeSection === "overview" ? (
-            children
-          ) : activeSection === "attachments" ? (
-            <ActivityAttachments />
-          ) :(
-            <section className="activity-placeholder">
-              <h1>{selected?.label}</h1>
-              <p>
-                Här kommer innehållet för{" "}
-                {selected?.label.toLowerCase()} {" "} att visas.
-              </p>
-            </section>
-          )}
-        </main>
+        <main className="activity-main">{children}</main>
       </div>
     </>
   );

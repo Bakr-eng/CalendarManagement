@@ -68,7 +68,6 @@ public class LocalAttachmentStorage : IAttachmentStorage
         {
             File.Delete(path);
         }
-
         return Task.CompletedTask;
     }
 }

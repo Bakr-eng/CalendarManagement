@@ -1,7 +1,13 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import ChecklistSection from "../components/ChecklistSection";
+import ActivityAttachments from "../features/activities/components/ActivityAttachments";
 import ActivityDetailsLayout from "../features/activities/components/ActivityDetailsLayout";
+import {
+  sections,
+  type Section,
+  type SectionStatuses,
+} from "../features/activities/activitySections";
 
 type Activity = {
   id: number;
@@ -17,63 +23,51 @@ type Activity = {
   locationCity: string | null;
 };
 
-function ActivityDetailsPage() {
-  const { id } = useParams();
-  const [activity, setActivity] = useState<Activity | null>(null);
-  const [sectionStatuses, setSectionStatuses] =
-  useState<
-    Record<
-      string,
-      {
-        status: string;
-        itemCount: number;
-      }
-    >
-  >({});
-  const handleStatusChange = (
-  section: string,
-  status: string,
-  itemCount: number
-) => {
-  setSectionStatuses(prev => ({
-  ...prev,
-  [section]: {
-    status,
-    itemCount,
-  },
-}));
-};
-const getOverallStatus = () => {
-  const activeSections = Object.values(sectionStatuses)
-    .filter(section => section.itemCount > 0);
+const checklistTitles = sections
+  .map((section) => section.checklistTitle)
+  .filter((title): title is string => title !== undefined);
 
-  const statuses = activeSections.map(
-    section => section.status
-  );
+function getOverallStatus(sectionStatuses: SectionStatuses) {
+  const statuses = Object.values(sectionStatuses)
+    .filter((section) => section.itemCount > 0)
+    .map((section) => section.status);
 
   if (statuses.length === 0) {
     return "NotStarted";
   }
 
-  if (statuses.every(status => status === "Complete")) {
+  if (statuses.every((status) => status === "Complete")) {
     return "Complete";
   }
 
-  if (
-    statuses.some(
-      status =>
-        status === "InProgress" ||
-        status === "Complete"
-    )
-  ) {
+  if (statuses.some((status) => status === "InProgress" || status === "Complete")) {
     return "InProgress";
   }
 
   return "NotStarted";
+}
+
+const statusTexts: Record<string, string> = {
+  NotStarted: "Ej påbörjad",
+  InProgress: "Pågående",
+  Complete: "Klar",
 };
 
-const overallStatus = getOverallStatus();
+function ActivityDetailsPage() {
+  const { id } = useParams();
+  const [activity, setActivity] = useState<Activity | null>(null);
+  const [activeSection, setActiveSection] = useState<Section>("overview");
+  const [sectionStatuses, setSectionStatuses] = useState<SectionStatuses>({});
 
+  const handleStatusChange = useCallback((section: string, status: string, itemCount: number) => {
+    setSectionStatuses((prev) => {
+      const current = prev[section];
+      if (current?.status === status && current.itemCount === itemCount) {
+        return prev;
+      }
+      return { ...prev, [section]: { status, itemCount } };
+    });
+  }, []);
 
   useEffect(() => {
     fetch(`/api/activities/${id}`)
@@ -100,118 +94,80 @@ const overallStatus = getOverallStatus();
     );
   }
 
+  const activityId = activity.id;
+  const overallStatus = getOverallStatus(sectionStatuses);
+  const selected = sections.find((section) => section.id === activeSection);
+
+  function renderChecklist(title: string) {
+    return (
+      <ChecklistSection
+        key={title}
+        title={title}
+        activityId={activityId}
+        onStatusChange={handleStatusChange}
+      />
+    );
+  }
+
   return (
     <ActivityDetailsLayout
-    sectionStatuses={sectionStatuses}
+      activeSection={activeSection}
+      onSectionChange={setActiveSection}
+      sectionStatuses={sectionStatuses}
     >
-      <div
-        style={{
-          margin: "0px auto",
-          padding: "24px",
-        }}
-    >
+      {activeSection === "overview" && (
+        <div className="activity-overview">
+          <h1>Aktivitetsdetaljer</h1>
 
-      <h1>Aktivitetsdetaljer</h1>
+          {/* ---------- Information om aktiviteten ---------- */}
+          <div className="activity-card">
+            <h2>Aktivitet #{activity.id}</h2>
 
-      <div
-        style={{
-          backgroundColor: "#080000",
-          color: "#d8a80a",
-          padding: "24px",
-          borderRadius: "12px",
-          boxShadow: "0 4px 12px rgba(236, 195, 13, 0.1)",
-        }}
-      >
-        <h2>Aktivitet #{activity.id}</h2>
+            <div className="activity-info">
+              <p>
+                <strong>Typ:</strong> {activity.type}
+              </p>
+              <p>
+                <strong>Datum:</strong> {new Date(activity.date).toLocaleDateString("sv-SE")}
+              </p>
+              <p>
+                <strong>Status:</strong> {statusTexts[overallStatus]}
+              </p>
+              <p>
+                <strong>Ansvarig person:</strong>{" "}
+                {activity.responsiblePersonName ?? "Ingen tilldelad"}
+              </p>
+              <p>
+                <strong>Kund:</strong> {activity.customerName ?? "Ingen kund"}
+              </p>
+              <p>
+                <strong>Plats:</strong>{" "}
+                {activity.locationName
+                  ? `${activity.locationName}, ${activity.locationCity}`
+                  : "Ingen plats"}
+              </p>
+            </div>
+          </div>
 
-        <div style={{ marginTop: "20px" }}>
-          <p>
-            <strong>Typ:</strong> {activity.type}
-          </p>
+          {/* ---------- Alla checklistor ---------- */}
+          <div className="activity-card">
+            <h2>Checklista</h2>
+            {checklistTitles.map(renderChecklist)}
+          </div>
 
-          <p>
-            <strong>Datum:</strong>{" "}
-            {new Date(activity.date).toLocaleDateString("sv-SE")}
-          </p>
-
-          <p>
-            <strong>Status:</strong>{" "}
-{
-  overallStatus === "NotStarted"
-    ? "Ej påbörjad"
-    : overallStatus === "InProgress"
-    ? "Pågående"
-    : "Klar"
-}
-          </p>
-
-          <p>
-            <strong>Ansvarig person:</strong>{" "}
-            {activity.responsiblePersonName ?? "Ingen tilldelad"}
-          </p>
-
-          <p>
-            <strong>Kund:</strong> {activity.customerName ?? "Ingen kund"}
-          </p>
-
-          <p>
-            <strong>Plats:</strong>{" "}
-            {activity.locationName
-              ? `${activity.locationName}, ${activity.locationCity}`
-              : "Ingen plats"} </p>
-              
+          {/* ---------- Bilagor ---------- */}
+          <ActivityAttachments />
         </div>
-      </div>
-      <div
-        style={{
-          backgroundColor: "#080000",
-          color: "#d8a80a",
-          padding: "24px",
-          borderRadius: "12px",
-          boxShadow: "0 4px 12px rgba(236, 195, 13, 0.1)",
-        }}
-      >
-  
-        <h2>Checklista</h2>
+      )}
 
-        <ChecklistSection
-  title="Dagsschema"
-  activityId={activity.id}
-  onStatusChange={handleStatusChange}
-/>
+      {}
+      {selected?.checklistTitle && (
+        <div className="activity-card">{renderChecklist(selected.checklistTitle)}</div>
+      )}
 
-<ChecklistSection
-  title="Hotell"
-  activityId={activity.id}
-  onStatusChange={handleStatusChange}
-/>
-
-<ChecklistSection
-  title="Resa"
-  activityId={activity.id}
-  onStatusChange={handleStatusChange}
-/>
-
-<ChecklistSection
-  title="Teknik"
-  activityId={activity.id}
-  onStatusChange={handleStatusChange}
-/>
-
-<ChecklistSection
-  title="Kontakt"
-  activityId={activity.id}
-  onStatusChange={handleStatusChange}
-/>
-
-<ChecklistSection
-  title="Plats"
-  activityId={activity.id}
-  onStatusChange={handleStatusChange}
-/>
-      </div>
-    </div>
+      {activeSection === "attachments" && <ActivityAttachments />}
     </ActivityDetailsLayout>
   );
 }
+
 export default ActivityDetailsPage;

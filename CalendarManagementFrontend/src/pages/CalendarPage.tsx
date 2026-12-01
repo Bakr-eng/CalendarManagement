@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
+import listPlugin from "@fullcalendar/react/list";
 import interactionPlugin from "@fullcalendar/react/interaction";
 import classicThemePlugin from "@fullcalendar/react/themes/classic";
 import svLocale from "@fullcalendar/react/locales/sv";
@@ -12,6 +13,7 @@ import "@fullcalendar/react/themes/classic/theme.css";
 import "@fullcalendar/react/themes/classic/palette.css";
 
 import "./CalendarPage.css";
+import "../styles/page.css";
 import CreateActivityForm from "../features/activities/components/CreateActivityForm";
 import { ActivitySearch } from "../features/activities/components/ActivitySearch";
 import { ActivitySearchResults } from "../features/activities/components/ActivitySearchResults";
@@ -21,9 +23,16 @@ import {
   type Activity,
   type ActivityFilter,
 } from "../features/activities/services/activityService";
+import { MOBILE_QUERY, useMediaQuery } from "../useMediaQuery";
+
+// Dagens datum som "YYYY-MM-DD" (svenskt datumformat ser ut så)
+function today(): string {
+  return new Date().toLocaleDateString("sv-SE");
+}
 
 function CalendarPage() {
   const navigate = useNavigate();
+  const isMobile = useMediaQuery(MOBILE_QUERY);
 
   const [activities, setActivities] = useState<Activity[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -71,8 +80,14 @@ function CalendarPage() {
   }));
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Kalender</h1>
+    <div className="calendar-page">
+      <div className="page-header">
+        <h1>Kalender</h1>
+        {/* I listvyn finns inga dagrutor att klicka på, så knappen behövs i mobilen */}
+        <button type="button" className="page-add-button" onClick={() => setSelectedDate(today())}>
+          + Ny aktivitet
+        </button>
+      </div>
 
       <ActivitySearch filter={filter} onChange={setFilter} />
 
@@ -86,30 +101,36 @@ function CalendarPage() {
       )}
 
       <FullCalendar
-        plugins={[
-          dayGridPlugin,
-          interactionPlugin,
-          classicThemePlugin,
-        ]}
+        // Ny key = kalendern byggs om, så att rätt startvy används
+        // när man går mellan mobil och dator
+        key={isMobile ? "mobile" : "desktop"}
+        plugins={[dayGridPlugin, listPlugin, interactionPlugin, classicThemePlugin]}
         locale={svLocale}
-        initialView="dayGridMonth"
+        // Mobil: en lista över veckan. Dator: hela månaden.
+        initialView={isMobile ? "listWeek" : "dayGridMonth"}
         displayEventTime={false}
-        headerToolbar={{
-          left: "prev,next today",
-          center: "title",
-          right: "dayGridMonth",
-        }}
+        // Kortare rubrik i mobilen: "30 nov.–6 dec." i stället för "30 november–6 december 2026"
+        titleFormat={isMobile ? { month: "short", day: "numeric" } : undefined}
+        headerToolbar={
+          isMobile
+            ? { left: "title", right: "prev,next" }
+            : { left: "prev,next today", center: "title", right: "dayGridMonth,listWeek" }
+        }
+        // I mobilen hamnar resten av knapparna under kalendern, nära tummen
+        footerToolbar={isMobile ? { left: "today", right: "listWeek,dayGridMonth" } : false}
         events={events}
         height="auto"
         eventContent={(arg) => {
           const details = arg.event.extendedProps.details as string;
           const person = arg.event.extendedProps.responsiblePersonName as string | null;
+          // Månadsrutorna är för smala i mobilen – visa bara typen där
+          const showDetails = !isMobile || arg.view.type === "listWeek";
 
           return (
             <div className="calendar-event">
               <strong>{arg.event.title}</strong>
-              {details && <span>{details}</span>}
-              {person && <span className="calendar-event-person">{person}</span>}
+              {showDetails && details && <span>{details}</span>}
+              {showDetails && person && <span className="calendar-event-person">{person}</span>}
             </div>
           );
         }}
