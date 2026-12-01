@@ -81,7 +81,7 @@ public class PdfExportService : IPdfExportService
                         foreach (var item in section)
                         {
                             var marker = item.Completed
-                                ? "[x]"
+                                ? "[X]"
                                 : "[ ]";
 
                             column.Item().Text(
@@ -94,7 +94,7 @@ public class PdfExportService : IPdfExportService
                 .AlignCenter()
                 .Text(text =>
                 {
-                    text.Span("Generated ");
+                    text.Span("Genererad: ");
                     text.Span(DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
                 });
         });
@@ -118,14 +118,26 @@ public byte[] GenerateMonthPdf(
                 .SemiBold();
 
             page.Content()
-                .Column(column =>
-                {
-                    foreach (var activity in activities)
-                    {
-                        column.Item().Text(
-                            $"{activity.Date:yyyy-MM-dd} - {activity.Type}");
-                    }
-                });
+    .Column(column =>
+    {
+        column.Item()
+           .Text("Aktiviteter")
+           .FontSize(16)
+           .Bold();
+
+        column.Item().PaddingTop(10);
+        column.Item()
+            .Text($"Antal aktiviteter: {activities.Count}")
+            .Bold();
+
+        column.Item().PaddingTop(10);
+
+        foreach (var activity in activities)
+        {
+            column.Item().Text(
+                $"{activity.Date:yyyy-MM-dd} | {activity.Type} | {activity.ResponsiblePersonName ?? "Ej tilldelad"}");
+        }
+    });
         });
     }).GeneratePdf();
 }
