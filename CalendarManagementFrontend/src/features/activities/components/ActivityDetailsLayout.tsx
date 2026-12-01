@@ -2,6 +2,10 @@ import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { sections, type Section, type SectionStatuses } from "../activitySections";
 import "./ActivityDetailsLayout.css";
+import SectionInformationFields from "./SectionInformationFields";
+import { getChecklistStatus } from "../services/checklistStatus";
+import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 type Props = {
   children: ReactNode;
@@ -21,12 +25,106 @@ function getStatusIcon(status?: string) {
   }
 }
 
+const informationSections: Record<
+  string,
+  { section: string; title: string }
+> = {
+  schedule: { section: "Dagschema", title: "Dagschema" },
+  hotel: { section: "Hotell", title: "Hotell" },
+  travel: { section: "Resa", title: "Resa" },
+  technical: { section: "Teknik", title: "Teknik" },
+  contact: { section: "Kontakt", title: "Kontakt" },
+  venue: { section: "Plats", title: "Plats" }
+};
+
 export default function ActivityDetailsLayout({
   children,
   activeSection,
   onSectionChange,
   sectionStatuses,
 }: Props) {
+
+
+async function fetchInformationStatus(
+  activityId: number,
+  sectionId: string,
+  signal?: AbortSignal
+): Promise<string> {
+  const section = informationSections[sectionId].section;
+
+  const response = await fetch(
+    `/api/activities/${activityId}/information-fields/${encodeURIComponent(section)}`,
+    { signal }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Kunde inte hämta status för ${section}.`);
+  }
+
+  const fields: { isComplete: boolean }[] =
+    await response.json();
+
+  const completed = fields.filter(
+    field => field.isComplete
+  ).length;
+
+  return getChecklistStatus(
+    fields.length,
+    completed
+  ).status;
+}
+
+  const selectedInformation = informationSections[activeSection];
+
+
+const { id } = useParams();
+const activityId = Number(id);
+
+const [informationStatuses, setInformationStatuses] =
+  useState<Record<string, string>>({});
+
+useEffect(() => {
+  if (!Number.isInteger(activityId) || activityId <= 0) {
+    return;
+  }
+
+  const controller = new AbortController();
+
+  async function loadStatuses() {
+    const results = await Promise.all(
+      Object.keys(informationSections).map(async sectionId => {
+        try {
+          const status = await fetchInformationStatus(
+            activityId,
+            sectionId,
+            controller.signal
+          );
+
+          return { sectionId, status };
+        } catch {
+          return null;
+        }
+      })
+    );
+
+    if (controller.signal.aborted) return;
+
+    const statuses: Record<string, string> = {};
+
+    for (const result of results) {
+      if (result) {
+        statuses[result.sectionId] = result.status;
+      }
+    }
+
+    setInformationStatuses(statuses);
+  }
+
+  void loadStatuses();
+
+  return () => controller.abort();
+}, [activityId]);
+
   return (
     <>
       <header className="activity-topbar">
@@ -52,14 +150,30 @@ export default function ActivityDetailsLayout({
               >
                 {/* Bara sektioner med checklista har en statusprick */}
                 {section.checklistTitle &&
-                  `${getStatusIcon(sectionStatuses[section.checklistTitle]?.status)} `}
+                  `${getStatusIcon(  informationStatuses[section.id] ??
+                  sectionStatuses[section.checklistTitle]?.status
+                )} `}
                 {section.label}
               </button>
             ))}
           </nav>
         </aside>
 
-        <main className="activity-main">{children}</main>
+        <main className="activity-main">
+          {selectedInformation ? (
+            <SectionInformationFields
+              key={activeSection}
+              section={selectedInformation.section}
+              title={selectedInformation.title}
+              onSaved={(status) => {
+                setInformationStatuses(previous => ({...previous,[activeSection]: status
+                }));
+              }}
+            />
+          ) : (
+            children
+          )}
+        </main>
       </div>
     </>
   );

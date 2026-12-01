@@ -13,6 +13,7 @@ public class CalendarDbContext(DbContextOptions<CalendarDbContext> options) : Id
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<ChecklistItem> ChecklistItems => Set<ChecklistItem>();
     public DbSet<ActivityAttachment> ActivityAttachments => Set<ActivityAttachment>();
+    public DbSet<ActivityInformationField> ActivityInformationFields => Set<ActivityInformationField>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

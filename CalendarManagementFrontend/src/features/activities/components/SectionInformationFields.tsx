@@ -1,0 +1,253 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { getChecklistStatus } from "../services/checklistStatus";
+import "./SectionInformationFields.css";
+
+type InformationField = {
+  fieldKey: string;
+  label: string;
+  value: string;
+  manuallyCompleted: boolean;
+  isComplete: boolean;
+};
+
+type FieldDraft = {
+  value: string;
+  manuallyCompleted: boolean;
+};
+
+type Props = {
+  section: string;
+  title: string;
+  onSaved?: (status: string) => void;
+};
+
+export default function SectionInformationFields({ section, title, onSaved }: Props) {
+  const { id } = useParams();
+  const activityId = Number(id);
+
+  const [fields, setFields] = useState<InformationField[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, FieldDraft>>({});
+  const [loading, setLoading] = useState(true);
+  const [savingKey, setSavingKey] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
+  const baseUrl =
+    `/api/activities/${activityId}/information-fields/${encodeURIComponent(section)}`;
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadFields() {
+      try {
+        const response = await fetch(baseUrl, {
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          throw new Error("Kunde inte hämta hotellinformationen.");
+        }
+
+        const data: InformationField[] = await response.json();
+
+        if (!controller.signal.aborted) {
+          setFields(data);
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(
+            err instanceof Error ? err.message : "Ett fel uppstod."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadFields();
+
+    return () => controller.abort();
+  }, [baseUrl]);
+
+  function updateDraft(
+    field: InformationField,
+    changes: Partial<FieldDraft>
+  ) {
+    setDrafts(previous => ({
+      ...previous,
+      [field.fieldKey]: {
+        value: previous[field.fieldKey]?.value ?? field.value,
+        manuallyCompleted:
+          previous[field.fieldKey]?.manuallyCompleted ??
+          field.manuallyCompleted,
+        ...changes
+      }
+    }));
+  }
+
+async function saveField(field: InformationField) {
+  const draft = drafts[field.fieldKey] ?? {
+    value: field.value,
+    manuallyCompleted: field.manuallyCompleted
+  };
+
+  setSavingKey(field.fieldKey);
+  setError("");
+
+  try {
+    const response = await fetch(
+      `${baseUrl}/${field.fieldKey}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(draft)
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Kunde inte spara ${field.label}.`);
+    }
+
+    const saved: InformationField = await response.json();
+
+    // Uppdatera fältet i formuläret
+    const updatedFields = fields.map(item =>
+      item.fieldKey === saved.fieldKey ? saved : item
+    );
+
+    setFields(updatedFields);
+
+    // Rensa utkastet
+    setDrafts(previous => {
+      const next = { ...previous };
+      delete next[field.fieldKey];
+      return next;
+    });
+
+    // Beräkna statusen efter sparning
+    const completedCount = updatedFields.filter(
+      item => item.isComplete
+    ).length;
+
+    const newStatus = getChecklistStatus(
+      updatedFields.length,
+      completedCount
+    ).status;
+
+    // Uppdatera sidomenyn direkt
+    onSaved?.(newStatus);
+
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Kunde inte spara."
+    );
+  } finally {
+    setSavingKey(null);
+  }
+}
+
+  const completedCount = fields.filter(f => f.isComplete).length;
+  const status = getChecklistStatus(fields.length, completedCount);
+
+  if (loading) {
+    return <p>Laddar hotellinformation...</p>;
+  }
+
+  return (
+    <section className="hotel-fields">
+      <div className="hotel-fields-header">
+        <div>
+          <h1>{title}</h1>
+          <p>Fyll i {title.toLowerCase()} inför aktiviteten.</p>
+        </div>
+
+        <span
+          className="hotel-status"
+          style={{ backgroundColor: status.color }}
+        >
+          {status.text}
+        </span>
+      </div>
+
+      <p className="hotel-progress">
+        {completedCount} av {fields.length} fält klara
+      </p>
+
+      {error && <p className="hotel-error">{error}</p>}
+
+      {fields.map(field => {
+        const draft = drafts[field.fieldKey] ?? {
+          value: field.value,
+          manuallyCompleted: field.manuallyCompleted
+        };
+
+        const isDirty = drafts[field.fieldKey] !== undefined;
+        const isSaving = savingKey === field.fieldKey;
+
+        return (
+          <div
+            className={`hotel-field-card ${
+              field.isComplete ? "complete" : "incomplete"
+            }`}
+            key={field.fieldKey}
+          >
+            <div className="hotel-field-title">
+              <strong>{field.label}</strong>
+
+              <span>
+                {isDirty
+                  ? "Ej sparat"
+                  : field.isComplete
+                    ? "Klar"
+                    : "Saknas"}
+              </span>
+            </div>
+
+            <input
+              className="hotel-field-input"
+              type="text"
+              value={draft.value}
+              disabled={isSaving}
+              placeholder={`Ange ${field.label.toLowerCase()}...`}
+              onChange={event =>
+                updateDraft(field, {
+                  value: event.target.value
+                })
+              }
+            />
+
+            <div className="hotel-field-bottom">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={draft.manuallyCompleted}
+                  disabled={isSaving}
+                  onChange={event =>
+                    updateDraft(field, {
+                      manuallyCompleted: event.target.checked
+                    })
+                  }
+                />
+                Markera som klar manuellt
+              </label>
+
+              <button
+                type="button"
+                disabled={!isDirty || savingKey !== null}
+                onClick={() => void saveField(field)}
+              >
+                {isSaving ? "Sparar..." : "Spara"}
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
