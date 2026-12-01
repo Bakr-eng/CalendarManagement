@@ -31,6 +31,7 @@ function CalendarPage() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   // Ökas när en aktivitet har skapats, så att listan hämtas igen
   const [reloadKey, setReloadKey] = useState(0);
+  const [currentDate, setCurrentDate] = useState(new Date());
 
   const hasFilter =
     !!filter.search?.trim() || !!filter.customerId || !!filter.locationId || !!filter.responsiblePersonId;
@@ -69,6 +70,12 @@ function CalendarPage() {
       responsiblePersonName: activity.responsiblePersonName,
     },
   }));
+  const handleMonthPdfExport = () => {
+  console.log({
+    year: currentDate.getFullYear(),
+    month: currentDate.getMonth() + 1,
+  });
+};
 
   return (
     <div style={{ padding: "20px" }}>
@@ -84,6 +91,11 @@ function CalendarPage() {
           onSelect={(activity) => navigate(`/activities/${activity.id}`)}
         />
       )}
+      <button
+        onClick={handleMonthPdfExport}
+      >
+          Exportera månad till PDF
+      </button>
 
       <FullCalendar
         plugins={[
@@ -98,6 +110,9 @@ function CalendarPage() {
           left: "prev,next today",
           center: "title",
           right: "dayGridMonth",
+        }}
+        datesSet={(dateInfo) => {
+          setCurrentDate(dateInfo.view.currentStart);
         }}
         events={events}
         height="auto"
@@ -131,6 +146,7 @@ function CalendarPage() {
                 setSelectedDate(null);
                 setReloadKey((key) => key + 1);
               }}
+              
             />
           </div>
         </div>

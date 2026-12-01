@@ -60,7 +60,16 @@ public static class ActivityEndpoints
         "application/pdf",
         $"activity-{id}.pdf");
 });
-
+group.MapGet("/month/pdf", (
+    int year,
+    int month) =>
+{
+    return Results.Ok(new
+    {
+        Year = year,
+        Month = month
+    });
+});
 
         group.MapPost("/", async (
             CreateActivityRequest request,
