@@ -1,14 +1,18 @@
+using CalendarManagement.API;
 using CalendarManagement.API.Endpoints;
 using CalendarManagement.API.ErrorHandling;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Application.Services;
 using CalendarManagement.Infrastructure.Data;
+using CalendarManagement.Infrastructure.Identity;
 using CalendarManagement.Infrastructure.Repositories;
 using CalendarManagement.Infrastructure.Storage;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -78,20 +82,10 @@ builder.Services.AddAntiforgery(options =>
     options.HeaderName = "X-CSRF-TOKEN";
 });
 
+// Inloggning och roller
+builder.Services.AddIdentityAuth();
+
 var app = builder.Build();
-
-app.MapGet("/api/antiforgery/token",
-    (HttpContext context, IAntiforgery antiforgery) =>
-    {
-        var tokens = antiforgery.GetAndStoreTokens(context);
-
-        context.Response.Headers.CacheControl = "no-store";
-
-        return Results.Ok(new
-        {
-            token = tokens.RequestToken
-        });
-    });
 
 app.UseExceptionHandler();
 
@@ -105,7 +99,23 @@ else
 }
 
 app.UseCors("Frontend");
-app.UseAntiforgery();
+app.UseAuthentication(); // 1. vem är du? (läser cookien)
+app.UseAuthorization();  // 2. får du göra det här? (kollar roller)
+app.UseAntiforgery();    // 3. skydd för filuppladdning (efter inloggningen)
+
+// ---------- Endpoints ----------
+app.MapGet("/api/antiforgery/token",
+    (HttpContext context, IAntiforgery antiforgery) =>
+    {
+        var tokens = antiforgery.GetAndStoreTokens(context);
+
+        context.Response.Headers.CacheControl = "no-store";
+
+        return Results.Ok(new
+        {
+            token = tokens.RequestToken
+        });
+    });
 
 app.MapControllers();
 
@@ -116,4 +126,13 @@ app.MapPersonEndpoints();
 app.MapChecklistItemEndpoints();
 app.MapAttachmentEndpoints();
 
+// ---------- Start ----------
+// Skapa roller och första admin om de saknas
+await IdentitySeeder.SeedAsync(
+    app.Services,
+    builder.Configuration["AdminAccount:Email"],
+    builder.Configuration["AdminAccount:Password"],
+    builder.Configuration["AdminAccount:FullName"]);
+
 app.Run();
+
