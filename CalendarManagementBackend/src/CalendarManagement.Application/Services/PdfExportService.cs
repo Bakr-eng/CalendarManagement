@@ -8,100 +8,120 @@ namespace CalendarManagement.Application.Services;
 
 public class PdfExportService : IPdfExportService
 {
+
     public byte[] GenerateActivityPdf(
-    ActivityDto activity,
-    List<ChecklistItem> checklistItems)
-{
-    return Document.Create(container =>
+        ActivityDto activity,
+        List<ActivityPdfSectionDto> sections)
     {
-        container.Page(page =>
+        return Document.Create(container =>
         {
-            page.Margin(30);
+            container.Page(page =>
+            {
+                page.Margin(30);
 
-            page.Header()
-                .Text("Aktivitetsrapport")
-                .FontSize(24)
-                .SemiBold();
-                
+                page.Header()
+                    .Text("Aktivitetsrapport")
+                    .FontSize(24)
+                    .SemiBold();
 
-            page.Content()
-                .PaddingTop(20)
-                .Column(column =>
-                {
-                    column.Item()
-                        .Text("Aktivitetsinformation")
-                        .FontSize(16)
-                        .Bold();
-
-                    column.Item().PaddingTop(10);
-
-                    column.Item().Text($"Aktivitets ID: {activity.Id}");
-
-                    column.Item().Text(
-                        $"Typ: {activity.Type}");
-
-                    column.Item().Text(
-                        $"Datum: {activity.Date:yyyy-MM-dd}");
-
-                    column.Item().Text(
-                        $"Ansvarig person: {activity.ResponsiblePersonName ?? "Inte tilldelad"}");
-
-                    column.Item().Text(
-                        $"Kund: {activity.CustomerName ?? "Ingen kund"}");
-
-                    var locationText =
-                        activity.LocationName ?? "Ingen plats";
-
-                    if (!string.IsNullOrWhiteSpace(activity.LocationCity))
+                page.Content()
+                    .PaddingTop(20)
+                    .Column(column =>
                     {
-                        locationText += $", {activity.LocationCity}";
-                    }
+                        column.Spacing(8);
 
-                    column.Item().Text(
-                        $"Plats: {locationText}");
-
-                    column.Item().PaddingTop(20);
-
-                    column.Item()
-                        .Text("Checklista")
-                        .FontSize(16)
-                        .Bold();
-
-                    var sections = checklistItems
-                        .GroupBy(x => x.Section)
-                        .OrderBy(x => x.Key);
-
-                    foreach (var section in sections)
-                    {
+                        // Aktivitetsinformation
                         column.Item()
-                            .PaddingTop(10)
-                            .Text(section.Key)
+                            .Text("Aktivitetsinformation")
+                            .FontSize(16)
                             .Bold();
 
-                        foreach (var item in section)
+                        column.Item()
+                            .Text($"Aktivitets ID: {activity.Id}");
+
+                        column.Item()
+                            .Text($"Typ: {activity.Type}");
+
+                        column.Item()
+                            .Text($"Datum: {activity.Date:yyyy-MM-dd}");
+
+                        column.Item().Text(
+                            $"Ansvarig person: {activity.ResponsiblePersonName ?? "Inte tilldelad"}");
+
+                        column.Item().Text(
+                            $"Kund: {activity.CustomerName ?? "Ingen kund"}");
+
+                        var locationText =
+                            activity.LocationName ?? "Ingen plats";
+
+                        if (!string.IsNullOrWhiteSpace(activity.LocationCity))
                         {
-                            var marker = item.Completed
-                                ? "[X]"
-                                : "[ ]";
-
-                            column.Item().Text(
-                                $"    {marker} {item.Text}");
+                            locationText += $", {activity.LocationCity}";
                         }
-                    }
-                });
 
-            page.Footer()
-                .AlignCenter()
-                .Text(text =>
-                {
-                    text.Span("Genererad: ");
-                    text.Span(DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-                });
-        });
-    }).GeneratePdf();
-}
+                        column.Item().Text($"Plats: {locationText}");
 
-public byte[] GenerateMonthPdf(
+                        // Nya informationsfält
+                        column.Item()
+                            .PaddingTop(20)
+                            .Text("Informationsstatus")
+                            .FontSize(18)
+                            .Bold();
+
+                        foreach (var section in sections)
+                        {
+                            var total = section.Fields.Count;
+                            var completed = section.Fields.Count(
+                                f => f.IsComplete);
+
+                            var status = completed == 0
+                                ? "Ej påbörjad"
+                                : completed == total
+                                    ? "Klar"
+                                    : "Pågående";
+
+                            var color = completed == 0
+                                ? "#DC3545"
+                                : completed == total
+                                    ? "#28A745"
+                                    : "#B8860B";
+
+                            column.Item()
+                                .PaddingTop(16)
+                                .Text($"{section.Name} - {status} ({completed}/{total})")
+                                .FontSize(14)
+                                .Bold()
+                                .FontColor(color);
+
+                            foreach (var field in section.Fields)
+                            {
+                                var value =
+                                    !string.IsNullOrWhiteSpace(field.Value)
+                                        ? field.Value
+                                        : field.ManuallyCompleted
+                                            ? "Klar manuellt (information saknas)"
+                                            : "Saknas";
+
+                                column.Item()
+                                    .Text($"{field.Label}: {value}");
+                            }
+                        }
+                    });
+
+                page.Footer()
+                    .AlignCenter()
+                    .Text(text =>
+                    {
+                        text.Span("Genererad: ");
+                        text.Span(
+                            DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+                    });
+            });
+        }).GeneratePdf();
+    }
+
+
+    public byte[] GenerateMonthPdf(
     List<ActivityDto> activities,
     int year,
     int month)
