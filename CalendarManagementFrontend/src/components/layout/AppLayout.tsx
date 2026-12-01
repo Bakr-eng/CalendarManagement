@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
+import { MOBILE_QUERY, useMediaQuery } from "../../useMediaQuery";
 import "./AppLayout.css";
 
 interface NavItem {
@@ -17,6 +18,7 @@ const navItems: NavItem[] = [
 
 function AppLayout() {
   const [isOpen, setIsOpen] = useState(false);
+  const isMobile = useMediaQuery(MOBILE_QUERY);
 
   return (
     <div className="layout">
@@ -40,6 +42,10 @@ function AppLayout() {
                 key={item.to}
                 to={item.to}
                 end={item.to === "/"}
+                // I mobilen ligger menyn över sidan – stäng den när man har valt
+                onClick={() => {
+                  if (isMobile) setIsOpen(false);
+                }}
                 className={({ isActive }) =>
                   isActive ? "sidebar-link sidebar-link-active" : "sidebar-link"
                 }
