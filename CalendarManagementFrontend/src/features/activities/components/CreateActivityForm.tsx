@@ -1,5 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import { getUsers, type User } from "../services/userService";
+import { getUsers, type User } from "../services/personService";
 import { createActivity } from "../services/activityService";
 import { CustomerSelect } from "../../customers/components/CustomerSelect";
 import { LocationSelect } from "../../locations/components/LocationSelect";
