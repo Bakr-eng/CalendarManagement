@@ -34,33 +34,61 @@ public static class ActivityEndpoints
         })
         .WithName("GetActivityById");
 
+
         group.MapGet("/{id:int}/pdf", async (
-    int id,
-    IActivityService activityService,
-    IChecklistItemService checklistItemService,
-    IPdfExportService pdfService,
-    CancellationToken ct) =>
-{
-    var activity = await activityService.GetByIdAsync(id, ct);
+            int id,
+            IActivityService activityService,
+            IPdfExportService pdfService,
+            IInformationFieldService informationFieldService,
+            CancellationToken ct) =>
+        {
+            var activity = await activityService.GetByIdAsync(id, ct);
 
-    if (activity is null)
-    {
-        return Results.NotFound();
-    }
+            if (activity is null)
+            {
+                return Results.NotFound();
+            }
 
-    var checklistItems =
-        await checklistItemService.GetByActivityIdAsync(id, ct);
+            string[] sectionNames =
+            [
+                "Dagschema",
+                "Hotell",
+                "Resa",
+                "Teknik",
+                "Kontakt",
+                "Plats"
+            ];
 
-    var pdf = pdfService.GenerateActivityPdf(
-        activity,
-        checklistItems);
+            var pdfSections = new List<ActivityPdfSectionDto>();
 
-    return Results.File(
-        pdf,
-        "application/pdf",
-        $"activity-{id}.pdf");
-});
-group.MapGet("/month/pdf", async (
+            foreach (var sectionName in sectionNames)
+            {
+                var fields = await informationFieldService.GetSectionAsync(
+                    id,
+                    sectionName,
+                    ct);
+
+                if (fields is null)
+                {
+                    return Results.NotFound();
+                }
+
+                pdfSections.Add(new ActivityPdfSectionDto(
+                    sectionName,
+                    fields));
+            }
+
+            var pdf = pdfService.GenerateActivityPdf(
+                activity,
+                pdfSections);
+
+            return Results.File(
+                pdf,
+                "application/pdf",
+                $"activity-{id}.pdf");
+        });
+
+        group.MapGet("/month/pdf", async (
     int year,
     int month,
     IActivityService activityService,
