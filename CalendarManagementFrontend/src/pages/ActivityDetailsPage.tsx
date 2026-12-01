@@ -58,6 +58,31 @@ function ActivityDetailsPage() {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [activeSection, setActiveSection] = useState<Section>("overview");
   const [sectionStatuses, setSectionStatuses] = useState<SectionStatuses>({});
+  const handleExportPdf = async () => {
+  try {
+    const response = await fetch(`/api/activities/${id}/pdf`);
+
+    if (!response.ok) {
+      throw new Error("Failed to export PDF");
+    }
+
+    const blob = await response.blob();
+
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `activity-${id}.pdf`;
+
+    document.body.appendChild(link);
+    link.click();
+
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error("PDF export failed:", error);
+  }
+};
 
   const handleStatusChange = useCallback((section: string, status: string, itemCount: number) => {
     setSectionStatuses((prev) => {
@@ -129,6 +154,13 @@ function ActivityDetailsPage() {
         }}
       >
         <h2>Aktivitet #{activity.id}</h2>
+
+<button
+  type="button"
+  onClick={handleExportPdf}
+>
+  Export PDF
+</button>
 
             <div className="activity-info">
               <p>
