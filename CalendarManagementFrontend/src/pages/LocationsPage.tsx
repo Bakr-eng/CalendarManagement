@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "../styles/form.css";
 import { Modal } from "../components/ui/Modal";
+import { useAuth } from "../features/auth/authContext";
 import { LocationDetails } from "../features/locations/components/LocationDetails";
 import { LocationForm } from "../features/locations/components/LocationForm";
 import { LocationList } from "../features/locations/components/LocationList";
@@ -8,6 +9,9 @@ import { useLocations } from "../features/locations/hooks/useLocations";
 import type { Location } from "../features/locations/types/location";
 
 function LocationsPage() {
+  // Bara Admin får skapa, ändra och ta bort (backend kontrollerar också)
+  const { isAdmin } = useAuth();
+
   const { locations, isLoading, error, addLocation, editLocation, removeLocation } = useLocations();
 
   // Platsen som visas i rutan, eller null om rutan är stängd
@@ -48,9 +52,11 @@ function LocationsPage() {
     <div>
       <div className="page-header">
         <h1>Platser</h1>
-        <button type="button" className="page-add-button" onClick={() => setIsCreating(true)}>
-          + Lägg till plats
-        </button>
+        {isAdmin && (
+          <button type="button" className="page-add-button" onClick={() => setIsCreating(true)}>
+            + Lägg till plats
+          </button>
+        )}
       </div>
 
       {isLoading && <p>Laddar platser...</p>}
@@ -94,8 +100,8 @@ function LocationsPage() {
           ) : (
             <LocationDetails
               location={selectedLocation}
-              onEdit={() => setIsEditing(true)}
-              onDelete={() => handleDelete(selectedLocation)}
+              onEdit={isAdmin ? () => setIsEditing(true) : undefined}
+              onDelete={isAdmin ? () => handleDelete(selectedLocation) : undefined}
             />
           )}
         </Modal>

@@ -98,6 +98,37 @@
   padding: 0 16px;
 }
 
+/* ---------- Inloggad användare och Logga ut ---------- */
+
+.sidebar-user {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-user-name {
+  padding: 0 12px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Knappen ser ut som en länk i menyn */
+.sidebar-logout {
+  width: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
 /* ---------- Mobil ---------- */
 /* Menyn blir en rad överst, och länkarna fälls ut över sidan */
 

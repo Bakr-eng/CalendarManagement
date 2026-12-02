@@ -70,3 +70,24 @@
   font-size: 28px;
   color: var(--home-accent);
 }
+
+
+
+/* .----------------Login page ----------------------- */
+.login-page {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.login-form {
+  max-width: 380px;
+  margin: 0;
+}
+
+.login-form .form-submit {
+  width: 100%;
+}

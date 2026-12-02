@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../../features/auth/authContext";
 import { MOBILE_QUERY, useMediaQuery } from "../../useMediaQuery";
 import "./AppLayout.css";
 
@@ -19,6 +20,13 @@ const navItems: NavItem[] = [
 function AppLayout() {
   const [isOpen, setIsOpen] = useState(false);
   const isMobile = useMediaQuery(MOBILE_QUERY);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    await logout();
+    navigate("/login", { replace: true });
+  }
 
   return (
     <div className="layout">
@@ -56,6 +64,17 @@ function AppLayout() {
                 <span className="sidebar-label">{item.label}</span>
               </NavLink>
             ))}
+
+            {/* Vem är inloggad + logga ut */}
+            <div className="sidebar-user">
+              <span className="sidebar-user-name">{user?.fullName}</span>
+              <button type="button" className="sidebar-link sidebar-logout" onClick={handleLogout}>
+                <span className="sidebar-icon" aria-hidden="true">
+                  🚪
+                </span>
+                <span className="sidebar-label">Logga ut</span>
+              </button>
+            </div>
           </nav>
         )}
       </aside>
