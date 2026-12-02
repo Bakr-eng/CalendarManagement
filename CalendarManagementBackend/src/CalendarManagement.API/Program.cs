@@ -101,7 +101,7 @@ app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 else
 {
@@ -137,6 +137,7 @@ app.MapChecklistItemEndpoints();
 app.MapInformationFieldEndpoints();
 app.MapAttachmentEndpoints();
 app.MapAuthEndpoints();
+
 
 // ---------- Start ----------
 // Skapa roller och första admin om de saknas

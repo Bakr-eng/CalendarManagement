@@ -1,6 +1,8 @@
 ﻿using CalendarManagement.Infrastructure.Data;
 using CalendarManagement.Infrastructure.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CalendarManagement.API;
 
@@ -54,7 +56,13 @@ public static class IdentityServiceExtensions
             };
         });
 
-        services.AddAuthorization();
+        // Alla endpoints kräver inloggning, om inget annat sägs
+        services.AddAuthorization(options =>
+        {
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .Build();
+        });
 
         return services;
     }

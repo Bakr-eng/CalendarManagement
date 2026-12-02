@@ -46,7 +46,7 @@ public static class AuthEndpoints
             }
 
             return Results.Ok(await ToDtoAsync(user, userManager));
-        });
+        }).AllowAnonymous(); // man måste kunna logga in utan att vara inloggad
 
         group.MapPost("/logout", async (SignInManager<AppUser> signInManager) =>
         {
