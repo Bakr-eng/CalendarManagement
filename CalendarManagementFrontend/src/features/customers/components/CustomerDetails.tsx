@@ -2,8 +2,9 @@ import { customerTypeLabels, identityNumberLabels, type Customer } from "../type
 
 interface CustomerDetailsProps {
   customer: Customer;
-  onEdit: () => void;
-  onDelete: () => void;
+  // Skickas bara in för Admin – annars visas inga knappar
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
 export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsProps) {
@@ -29,14 +30,16 @@ export function CustomerDetails({ customer, onEdit, onDelete }: CustomerDetailsP
         <dd>{customer.phone ?? "–"}</dd>
       </dl>
 
-      <div className="modal-actions">
-        <button type="button" className="modal-button modal-button-primary" onClick={onEdit}>
-          Uppdatera
-        </button>
-        <button type="button" className="modal-button modal-button-danger" onClick={onDelete}>
-          Ta bort
-        </button>
-      </div>
+      {onEdit && onDelete && (
+        <div className="modal-actions">
+          <button type="button" className="modal-button modal-button-primary" onClick={onEdit}>
+            Uppdatera
+          </button>
+          <button type="button" className="modal-button modal-button-danger" onClick={onDelete}>
+            Ta bort
+          </button>
+        </div>
+      )}
     </>
   );
 }

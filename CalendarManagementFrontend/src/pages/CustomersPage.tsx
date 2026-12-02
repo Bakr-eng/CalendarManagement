@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "../styles/page.css";
 import { Modal } from "../components/ui/Modal";
+import { useAuth } from "../features/auth/authContext";
 import { CustomerDetails } from "../features/customers/components/CustomerDetails";
 import { CustomerForm } from "../features/customers/components/CustomerForm";
 import { CustomerList } from "../features/customers/components/CustomerList";
@@ -8,6 +9,9 @@ import { useCustomers } from "../features/customers/hooks/useCustomers";
 import type { Customer } from "../features/customers/types/customer";
 
 function CustomersPage() {
+  // Bara Admin får skapa, ändra och ta bort (backend kontrollerar också)
+  const { isAdmin } = useAuth();
+
   const { customers, isLoading, error, addCustomer, editCustomer, removeCustomer, loadCustomer } =
     useCustomers();
 
@@ -66,9 +70,11 @@ function CustomersPage() {
     <div>
       <div className="page-header">
         <h1>Kunder</h1>
-        <button type="button" className="page-add-button" onClick={() => setIsCreating(true)}>
-          + Lägg till kund
-        </button>
+        {isAdmin && (
+          <button type="button" className="page-add-button" onClick={() => setIsCreating(true)}>
+            + Lägg till kund
+          </button>
+        )}
       </div>
 
       {isLoading && <p>Laddar kunder...</p>}
@@ -118,8 +124,8 @@ function CustomersPage() {
           ) : (
             <CustomerDetails
               customer={selectedCustomer}
-              onEdit={() => setIsEditing(true)}
-              onDelete={() => handleDelete(selectedCustomer)}
+              onEdit={isAdmin ? () => setIsEditing(true) : undefined}
+              onDelete={isAdmin ? () => handleDelete(selectedCustomer) : undefined}
             />
           )}
         </Modal>
