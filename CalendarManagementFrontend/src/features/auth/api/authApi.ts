@@ -16,6 +16,7 @@ export async function login(email: string, password: string): Promise<CurrentUse
       const problem: { detail?: string } = await response.json();
       if (problem.detail) message = problem.detail;
     } catch {
+      // svaret var inte JSON – använd standardtexten
     }
     throw new Error(message);
   }
@@ -28,6 +29,8 @@ export async function logout(): Promise<void> {
   await fetch(`${BASE_URL}/logout`, { method: "POST" });
 }
 
+// Vem är inloggad? null = ingen (backend svarade 401).
+// React kan inte läsa cookien själv (HttpOnly), så vi frågar backend.
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const response = await fetch(`${BASE_URL}/me`);
 
