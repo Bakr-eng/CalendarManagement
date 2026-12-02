@@ -1,7 +1,6 @@
 ﻿using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Domain.Constants;
-using CalendarManagement.Domain.Constants;
 
 namespace CalendarManagement.API.Endpoints
 {

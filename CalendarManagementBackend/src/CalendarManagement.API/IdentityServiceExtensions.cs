@@ -2,7 +2,6 @@
 using CalendarManagement.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Authorization;
 
 namespace CalendarManagement.API;
 
