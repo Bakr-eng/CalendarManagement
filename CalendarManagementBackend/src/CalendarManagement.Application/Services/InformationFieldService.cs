@@ -1,12 +1,15 @@
 ﻿using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Domain.Entities;
+using Microsoft.Extensions.Logging;
 
 namespace CalendarManagement.Application.Services;
 
 public class InformationFieldService(
     IInformationFieldRepository repository,
-    IActivityRepository activityRepository)
+    IActivityRepository activityRepository,
+    ISavedInformationService savedInformationService,
+    ILogger<InformationFieldService> logger)
     : IInformationFieldService
 {
     private static readonly Dictionary<string, (string Key, string Label)[]>
@@ -77,6 +80,48 @@ public class InformationFieldService(
             manuallyCompleted,
             !string.IsNullOrWhiteSpace(value) || manuallyCompleted);
     }
+    private async Task SaveReusableInformationAsync(
+        int activityId,
+        string section,
+        CancellationToken ct)
+    {
+        var nameKey = section switch
+        {
+            "Hotell" => "hotelName",
+            "Kontakt" => "contactName",
+            "Plats" => "venueName",
+            _ => null
+        };
+
+        if (nameKey is null)
+            return;
+
+        var fields = await GetSectionAsync(
+            activityId, section, ct);
+
+        if (fields is null)
+            return;
+
+        var values = fields
+            .Where(f => !string.IsNullOrWhiteSpace(f.Value))
+            .ToDictionary(
+                f => f.FieldKey,
+                f => f.Value.Trim());
+
+        if (!values.TryGetValue(nameKey, out var name))
+            return;
+
+        if (values.Count < 2)
+            return;
+
+        await savedInformationService.SaveAsync(
+            new SaveSavedInformationRequest(
+                section,
+                name,
+                values),
+            ct);
+    }
+
     public async Task<List<InformationFieldDto>?> GetSectionAsync(
         int activityId,
         string section,
@@ -162,6 +207,25 @@ public class InformationFieldService(
         }
 
         await repository.SaveChangesAsync(ct);
+
+        try
+        {
+            await SaveReusableInformationAsync(
+                activityId,
+                sectionName,
+                ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(
+                ex,
+                "Kunde inte spara återanvändbar information för aktivitet {ActivityId}.",
+                activityId);
+        }
 
         return ToDto(key, label, field);
     }

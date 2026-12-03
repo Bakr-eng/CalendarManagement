@@ -258,6 +258,44 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                     b.ToTable("Persons");
                 });
 
+            modelBuilder.Entity("CalendarManagement.Domain.Entities.SavedInformationEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FieldsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Section")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Section", "NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("SavedInformationEntries", (string)null);
+                });
+
             modelBuilder.Entity("CalendarManagement.Infrastructure.Identity.AppUser", b =>
                 {
                     b.Property<string>("Id")

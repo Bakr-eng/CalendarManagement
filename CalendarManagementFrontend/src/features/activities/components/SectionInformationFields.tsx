@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getChecklistStatus } from "../services/checklistStatus";
 import "./SectionInformationFields.css";
+import SavedInformationSuggestions, {
+  type SavedInformationSuggestion
+} from "./SavedInformationSuggestions";
 
 type InformationField = {
   fieldKey: string;
@@ -22,6 +25,12 @@ type Props = {
   onSaved?: (status: string) => void;
 };
 
+const reusableNameFields: Record<string, string> = {
+  Hotell: "hotelName",
+  Kontakt: "contactName",
+  Plats: "venueName"
+};
+
 export default function SectionInformationFields({ section, title, onSaved }: Props) {
   const { id } = useParams();
   const activityId = Number(id);
@@ -31,6 +40,8 @@ export default function SectionInformationFields({ section, title, onSaved }: Pr
   const [loading, setLoading] = useState(true);
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [showSavedSuggestions, setShowSavedSuggestions] = useState(false);
+  const nameFieldKey = reusableNameFields[section];
 
   const baseUrl =
     `/api/activities/${activityId}/information-fields/${encodeURIComponent(section)}`;
@@ -86,6 +97,42 @@ export default function SectionInformationFields({ section, title, onSaved }: Pr
       }
     }));
   }
+
+function applySavedInformation(
+  item: SavedInformationSuggestion
+) {
+  setDrafts(previous => {
+    const next = { ...previous };
+
+    for (const field of fields) {
+      const savedValue = item.fields[field.fieldKey];
+
+      if (!savedValue?.trim()) continue;
+
+      const currentValue =
+        previous[field.fieldKey]?.value ?? field.value;
+
+      // Skriv inte över andra redan ifyllda fält.
+      if (
+        field.fieldKey !== nameFieldKey &&
+        currentValue.trim()
+      ) {
+        continue;
+      }
+
+      next[field.fieldKey] = {
+        value: savedValue,
+        manuallyCompleted:
+          previous[field.fieldKey]?.manuallyCompleted ??
+          field.manuallyCompleted
+      };
+    }
+
+    return next;
+  });
+
+  setShowSavedSuggestions(false);
+}
 
 async function saveField(field: InformationField) {
   const draft = drafts[field.fieldKey] ?? {
@@ -215,12 +262,32 @@ async function saveField(field: InformationField) {
               value={draft.value}
               disabled={isSaving}
               placeholder={`Ange ${field.label.toLowerCase()}...`}
-              onChange={event =>
+              onChange={event => {
                 updateDraft(field, {
                   value: event.target.value
-                })
-              }
+                });
+
+                if (field.fieldKey === nameFieldKey) {
+                  setShowSavedSuggestions(true);
+                }
+              }}
+              onKeyDown={event => {
+                if (event.key === "Escape") {
+                  setShowSavedSuggestions(false);
+                }
+              }}
             />
+
+              {field.fieldKey === nameFieldKey &&
+                showSavedSuggestions && (
+                  <SavedInformationSuggestions
+                    section={section}
+                    query={
+                      drafts[field.fieldKey]?.value ?? field.value
+                    }
+                    onSelect={applySavedInformation}
+                  />
+                )}
 
             <div className="hotel-field-bottom">
               <label>

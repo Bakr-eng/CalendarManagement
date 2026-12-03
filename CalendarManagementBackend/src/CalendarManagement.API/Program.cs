@@ -65,6 +65,10 @@ builder.Services.AddSingleton<IAttachmentStorage, LocalAttachmentStorage>();
 builder.Services.AddScoped<IInformationFieldRepository, InformationFieldRepository>();
 builder.Services.AddScoped<IInformationFieldService, InformationFieldService>();
 
+// Saved Information
+builder.Services.AddScoped<ISavedInformationRepository, SavedInformationRepository>();
+builder.Services.AddScoped<ISavedInformationService, SavedInformationService>();
+
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>() ?? [];
@@ -139,6 +143,7 @@ app.MapChecklistItemEndpoints();
 app.MapInformationFieldEndpoints();
 app.MapAttachmentEndpoints();
 app.MapAuthEndpoints();
+app.MapSavedInformationEndpoints();
 
 
 // ---------- Start ----------
