@@ -1,5 +1,6 @@
-﻿using CalendarManagement.Application.Interfaces;
-using CalendarManagement.Domain.Entities;
+﻿using CalendarManagement.Application.DTOs;
+using CalendarManagement.Application.Interfaces;
+using CalendarManagement.Domain.Constants;
 
 namespace CalendarManagement.API.Endpoints;
 
@@ -10,41 +11,40 @@ public static class PersonEndpoints
         var group = app.MapGroup("/api/persons")
             .WithTags("Persons");
 
-        // GET /api/persons
-        group.MapGet("/", async (IPersonRepository repository) =>
+        // GET /api/persons – alla inloggade (används t.ex. i rullistan "Ansvarig person")
+        group.MapGet("/", async (IPersonService service, CancellationToken ct) =>
+            Results.Ok(await service.GetAllAsync(ct)));
+
+        // GET /api/persons/5 – alla inloggade
+        group.MapGet("/{id:int}", async (int id, IPersonService service, CancellationToken ct) =>
         {
-            var persons = await repository.GetAllAsync();
+            var person = await service.GetByIdAsync(id, ct);
+            return person is null ? Results.NotFound() : Results.Ok(person);
+        })
+        .WithName("GetPersonById");
 
-            return Results.Ok(persons.Select(person => new
-            {
-                person.Id,
-                person.Name
-            }));
-        });
-
-        // POST /api/persons
-        group.MapPost("/", async (CreatePersonRequest request, IPersonRepository repository) =>
+        // POST /api/persons – bara Admin skapar gäster och personal
+        group.MapPost("/", async (CreatePersonRequest request, IPersonService service, CancellationToken ct) =>
         {
-            if (string.IsNullOrWhiteSpace(request.Name))
-            {
-                return Results.BadRequest("Name is required.");
-            }
+            var created = await service.CreateAsync(request, ct);
+            return Results.CreatedAtRoute("GetPersonById", new { id = created.Id }, created);
+        })
+        .RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
 
-            var person = new Person
-            {
-                Name = request.Name.Trim()
-            };
+        // POST /api/persons/5/reset-password – bara Admin
+        // Svarar med det nya tillfälliga lösenordet EN gång.
+        group.MapPost("/{id:int}/reset-password", async (
+            int id, IPersonService service, HttpContext context, CancellationToken ct) =>
+        {
+            var result = await service.ResetPasswordAsync(id, ct);
 
-            var createdPerson = await repository.AddAsync(person);
+            // Svaret innehåller ett lösenord – webbläsaren får inte spara det i sin cache
+            context.Response.Headers.CacheControl = "no-store";
 
-            return Results.Json(
-                new { createdPerson.Id, createdPerson.Name },
-                statusCode: StatusCodes.Status201Created
-            );
-        });
+            return result is null ? Results.NotFound() : Results.Ok(result);
+        })
+        .RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
 
         return app;
     }
 }
-
-public record CreatePersonRequest(string Name);
