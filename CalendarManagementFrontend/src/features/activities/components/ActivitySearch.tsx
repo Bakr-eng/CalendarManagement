@@ -34,10 +34,11 @@ export function ActivitySearch({ filter, onChange }: ActivitySearchProps) {
 
   return (
     <div className="activity-search" role="search">
-      <div className="activity-search-field activity-search-text">
+      <div className="activity-search-field activity-search-text calendar-search-input">
         <label htmlFor="activity-search-input">Sök</label>
         <input
           id="activity-search-input"
+          className="calendar-search-input"
           type="search"
           placeholder="Kund, plats, stad, ansvarig eller typ"
           value={filter.search ?? ""}
