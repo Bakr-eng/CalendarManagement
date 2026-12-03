@@ -36,8 +36,10 @@ builder.Services.AddDbContext<CalendarDbContext>(options =>
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 
-// Persons
+// Persons (gäster och personal)
 builder.Services.AddScoped<IPersonRepository, PersonRepository>();
+builder.Services.AddScoped<IPersonService, PersonService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
 
 // Activities
 builder.Services.AddScoped<IActivityRepository, ActivityRepository>();
@@ -60,7 +62,7 @@ builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 builder.Services.AddSingleton<IAttachmentStorage, LocalAttachmentStorage>();
 
 // Information Fields
-builder.Services.AddScoped< IInformationFieldRepository, InformationFieldRepository>();
+builder.Services.AddScoped<IInformationFieldRepository, InformationFieldRepository>();
 builder.Services.AddScoped<IInformationFieldService, InformationFieldService>();
 
 var allowedOrigins = builder.Configuration

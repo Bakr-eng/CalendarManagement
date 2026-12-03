@@ -242,11 +242,18 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AppUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AppUserId")
+                        .IsUnique()
+                        .HasFilter("[AppUserId] IS NOT NULL");
 
                     b.ToTable("Persons");
                 });
@@ -509,6 +516,14 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Activity");
+                });
+
+            modelBuilder.Entity("CalendarManagement.Domain.Entities.Person", b =>
+                {
+                    b.HasOne("CalendarManagement.Infrastructure.Identity.AppUser", null)
+                        .WithOne()
+                        .HasForeignKey("CalendarManagement.Domain.Entities.Person", "AppUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

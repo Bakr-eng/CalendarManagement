@@ -7,13 +7,11 @@ namespace CalendarManagement.API;
 
 public static class IdentityServiceExtensions
 {
-    // "this IServiceCollection" gör att metoden kan anropas som builder.Services.AddIdentityAuth()
     public static IServiceCollection AddIdentityAuth(this IServiceCollection services)
     {
         services
             .AddIdentityCore<AppUser>(options =>
             {
-                // Lösenordsregler
                 options.Password.RequiredLength = 10;
                 options.Password.RequireDigit = true;
                 options.Password.RequireLowercase = true;
@@ -27,9 +25,10 @@ public static class IdentityServiceExtensions
 
                 options.User.RequireUniqueEmail = true;
             })
-            .AddRoles<IdentityRole>()                     
+            .AddRoles<IdentityRole>()                      
             .AddEntityFrameworkStores<CalendarDbContext>() 
-            .AddSignInManager();                           
+            .AddSignInManager()                            
+            .AddDefaultTokenProviders();                   
 
         services
             .AddAuthentication(IdentityConstants.ApplicationScheme)
