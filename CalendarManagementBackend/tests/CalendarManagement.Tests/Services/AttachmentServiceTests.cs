@@ -1,4 +1,5 @@
-﻿using CalendarManagement.Application.Interfaces;
+﻿using CalendarManagement.Application.Exceptions;
+using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Application.Services;
 using CalendarManagement.Domain.Entities;
 using Moq;
@@ -171,5 +172,102 @@ public class AttachmentServiceTests
                 It.IsAny<ActivityAttachment>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+    }
+    [Fact]
+    public async Task UploadAsync_InvalidFileType_ThrowsValidationException()
+    {
+        // Arrange
+        using var stream = new MemoryStream();
+
+        _activityRepositoryMock
+            .Setup(r => r.GetByIdAsync(
+                It.IsAny<int>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Activity { Id = 1 });
+
+        // Act + Assert
+        await Assert.ThrowsAsync<RequestValidationException>(
+            () => _service.UploadAsync(
+                1,
+                "virus.exe",
+                100,
+                stream));
+
+        _attachmentRepositoryMock.Verify(
+            r => r.AddAsync(
+                It.IsAny<ActivityAttachment>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+    [Fact]
+    public async Task UploadAsync_FileTooLarge_ThrowsValidationException()
+    {
+        // Arrange
+        using var stream = new MemoryStream();
+
+        _activityRepositoryMock
+            .Setup(r => r.GetByIdAsync(
+                It.IsAny<int>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Activity { Id = 1 });
+
+        // Act + Assert
+        await Assert.ThrowsAsync<RequestValidationException>(
+            () => _service.UploadAsync(
+                1,
+                "test.pdf",
+                101L * 1024 * 1024, // 101 MB
+                stream));
+
+        _attachmentRepositoryMock.Verify(
+            r => r.AddAsync(
+                It.IsAny<ActivityAttachment>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+    [Fact]
+    public async Task UploadAsync_ValidFile_ReturnsAttachmentDto()
+    {
+        // Arrange
+        using var stream = new MemoryStream(new byte[] { 1, 2, 3 });
+
+        _activityRepositoryMock
+            .Setup(r => r.GetByIdAsync(
+                It.IsAny<int>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Activity { Id = 1 });
+
+        _attachmentRepositoryMock
+            .Setup(r => r.AddAsync(
+                It.IsAny<ActivityAttachment>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        // Act
+        var result = await _service.UploadAsync(
+            1,
+            "test.pdf",
+            3,
+            stream);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(1, result.ActivityId);
+        Assert.Equal("test.pdf", result.FileName);
+        Assert.Equal("application/pdf", result.ContentType);
+        Assert.Equal(3, result.FileSize);
+
+        _storageMock.Verify(
+            s => s.SaveAsync(
+                It.IsAny<string>(),
+                It.IsAny<Stream>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        _attachmentRepositoryMock.Verify(
+            r => r.AddAsync(
+                It.IsAny<ActivityAttachment>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 }
