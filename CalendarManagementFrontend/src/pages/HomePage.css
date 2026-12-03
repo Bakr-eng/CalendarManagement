@@ -1,5 +1,5 @@
 .home {
-  --home-accent: #ee6a2c;
+  --home-accent: #7cb32f;
 
   display: flex;
   flex-direction: column;
@@ -19,7 +19,8 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  max-width: 560px;
+  max-width: 1000px;
+  box-sizing: border-box;
 }
 
 .home-card {
@@ -39,6 +40,8 @@
 .home-card:hover {
   border-color: var(--home-accent);
   transform: translateY(-2px);
+  background: #263322;
+  border-color: #91c744;
 }
 
 .home-card:focus-visible {
@@ -71,7 +74,19 @@
   color: var(--home-accent);
 }
 
+/* Mobilanpassning av startsidan */
+@media (max-width: 600px) {
+  .home-container {
+    padding: 20px 16px;
+  }
 
+  .home-title {
+    font-size: 24px;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
 
 /* .----------------Login page ----------------------- */
 .login-page {
