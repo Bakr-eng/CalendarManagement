@@ -14,6 +14,7 @@ public class CalendarDbContext(DbContextOptions<CalendarDbContext> options) : Id
     public DbSet<ChecklistItem> ChecklistItems => Set<ChecklistItem>();
     public DbSet<ActivityAttachment> ActivityAttachments => Set<ActivityAttachment>();
     public DbSet<ActivityInformationField> ActivityInformationFields => Set<ActivityInformationField>();
+    public DbSet<SavedInformationEntry> SavedInformationEntries => Set<SavedInformationEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

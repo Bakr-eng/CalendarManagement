@@ -1,0 +1,57 @@
+
+.saved-information-suggestions {
+  width: 100%;
+  margin-top: 4px;
+  padding: 0;
+  background: #17191c;
+  border: 1px solid #373b37;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  max-height: 240px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.saved-suggestion-item {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: #e8e8e8;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.saved-suggestion-item + .saved-suggestion-item {
+  border-top: 1px solid #292d29;
+}
+
+.saved-suggestion-item:hover {
+  background: linear-gradient(
+    90deg,
+    rgba(110, 165, 65, 0.4) 0%,
+    rgba(110, 165, 65, 0.12) 100%
+  );
+  color: #e4f5d5;
+  box-shadow: inset 3px 0 0 #7ed957;
+}
+
+.saved-suggestion-item:focus-visible {
+  background: rgba(110, 165, 65, 0.2);
+  color: #e4f5d5;
+  outline: 2px solid #7ed957;
+  outline-offset: -2px;
+}
+
+.saved-suggestion-item:active {
+  background: #36531f;
+}

@@ -2,6 +2,7 @@
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Application.Services;
 using CalendarManagement.Domain.Entities;
+using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace CalendarManagement.Tests.Services;
@@ -18,9 +19,12 @@ public class InformationFieldServiceTests
         _repositoryMock = new Mock<IInformationFieldRepository>();
         _activityRepositoryMock = new Mock<IActivityRepository>();
 
+
         _service = new InformationFieldService(
             _repositoryMock.Object,
-            _activityRepositoryMock.Object);
+            _activityRepositoryMock.Object,
+            new Mock<ISavedInformationService>().Object,
+            new Mock<ILogger<InformationFieldService>>().Object);
     }
     [Fact]
     public async Task GetSectionAsync_WhenActivityDoesNotExist_ReturnsNull()
