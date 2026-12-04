@@ -15,20 +15,22 @@
 
 .page-add-button {
   padding: 10px 20px;
-  border: none;
+  border: 1px solid var(--uv-primary);
   border-radius: 8px;
-  background: #ee6a2c;
-  color: #fff;
+  background: var(--uv-primary);
+  color: #141814;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .page-add-button:hover {
-  filter: brightness(1.1);
+  background: var(--uv-primary-hover);
+  border-color: var(--uv-primary-hover);
 }
 
 .page-add-button:focus-visible {
-  outline: 2px solid #ee6a2c;
+  outline: 2px solid var(--uv-primary);
   outline-offset: 2px;
 }

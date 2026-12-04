@@ -156,11 +156,11 @@ export default function CreateActivityForm({
       )}
 
       <div className="activity-actions">
-        <button type="button" className="activity-cancel" onClick={onCancel}>
+        <button type="button" className="activity-cancel activity-cancel-button" onClick={onCancel}>
           Cancel
         </button>
 
-        <button type="submit" className="activity-submit" disabled={loading}>
+        <button type="submit" className="activity-submit activity-submit-button" disabled={loading}>
           {loading ? "Creating..." : "Create Activity"}
         </button>
       </div>
