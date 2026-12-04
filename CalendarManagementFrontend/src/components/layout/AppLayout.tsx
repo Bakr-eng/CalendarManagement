@@ -8,6 +8,7 @@ interface NavItem {
   to: string;
   label: string;
   icon: string;
+  adminOnly?: boolean; // visas bara för Admin
 }
 
 const navItems: NavItem[] = [
@@ -15,12 +16,13 @@ const navItems: NavItem[] = [
   { to: "/calendar", label: "Kalender", icon: "📅" },
   { to: "/customers", label: "Kunder", icon: "👥" },
   { to: "/locations", label: "Platser", icon: "📍" },
+  { to: "/persons", label: "Personer", icon: "🧑‍💼", adminOnly: true },
 ];
 
 function AppLayout() {
   const [isOpen, setIsOpen] = useState(false);
   const isMobile = useMediaQuery(MOBILE_QUERY);
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -45,7 +47,9 @@ function AppLayout() {
         {/* Länkarna finns bara när menyn är öppen */}
         {isOpen && (
           <nav id="sidebar-nav" className="sidebar-nav" aria-label="Huvudmeny">
-            {navItems.map((item) => (
+            {navItems
+              .filter((item) => !item.adminOnly || isAdmin)
+              .map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

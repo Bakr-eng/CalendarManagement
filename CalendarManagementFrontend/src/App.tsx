@@ -11,6 +11,7 @@ import ActivityDetailsPage from "./pages/ActivityDetailsPage";
 const CalendarPage = lazy(() => import("./pages/CalendarPage"));
 const CustomersPage = lazy(() => import("./pages/CustomersPage"));
 const LocationsPage = lazy(() => import("./pages/LocationsPage"));
+const PersonsPage = lazy(() => import("./pages/PersonsPage"));
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
                 <Route path="/calendar" element={<CalendarPage />} />
                 <Route path="/customers" element={<CustomersPage />} />
                 <Route path="/locations" element={<LocationsPage />} />
+                <Route path="/persons" element={<PersonsPage />} />
               </Route>
 
               {/* Aktivitetssida med egen sidomeny */}
