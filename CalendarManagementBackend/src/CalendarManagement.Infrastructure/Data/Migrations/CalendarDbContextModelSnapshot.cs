@@ -207,6 +207,39 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                     b.ToTable("Customers");
                 });
 
+            modelBuilder.Entity("CalendarManagement.Domain.Entities.CustomerSubmission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FieldKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Section")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("SubmittedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId");
+
+                    b.ToTable("CustomerSubmissions");
+                });
+
             modelBuilder.Entity("CalendarManagement.Domain.Entities.Location", b =>
                 {
                     b.Property<int>("Id")
@@ -549,6 +582,17 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                 {
                     b.HasOne("CalendarManagement.Domain.Entities.Activity", "Activity")
                         .WithMany("ChecklistItems")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
+                });
+
+            modelBuilder.Entity("CalendarManagement.Domain.Entities.CustomerSubmission", b =>
+                {
+                    b.HasOne("CalendarManagement.Domain.Entities.Activity", "Activity")
+                        .WithMany()
                         .HasForeignKey("ActivityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
