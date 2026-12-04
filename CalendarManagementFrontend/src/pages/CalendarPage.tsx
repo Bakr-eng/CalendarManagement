@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import FullCalendar from "@fullcalendar/react";
@@ -13,6 +13,7 @@ import "@fullcalendar/react/themes/classic/theme.css";
 import "@fullcalendar/react/themes/classic/palette.css";
 
 import "./CalendarPage.css";
+import "./CalendarTheme.css";
 import "../styles/page.css";
 import CreateActivityForm from "../features/activities/components/CreateActivityForm";
 import { ActivitySearch } from "../features/activities/components/ActivitySearch";
@@ -28,6 +29,40 @@ import { MOBILE_QUERY, useMediaQuery } from "../useMediaQuery";
 // Dagens datum som "YYYY-MM-DD" (svenskt datumformat ser ut så)
 function today(): string {
   return new Date().toLocaleDateString("sv-SE");
+}
+
+function getActivityColor(type: string): string {
+  switch (type.trim().toLowerCase()) {
+    case "gig":
+      return "#91c744";
+
+    case "rep":
+    case "rehearsal":
+      return "#a78bfa";
+
+    case "privat":
+    case "private":
+      return "#f5b84b";
+
+    case "pre-production":
+    case "pre prod.":
+      return "#55b9e8";
+
+    case "resdag":
+    case "travel day":
+      return "#e88962";
+
+    case "semester":
+    case "vacation":
+      return "#e879a8";
+
+    case "eget arbete":
+    case "individual work":
+      return "#9ca9b5";
+
+    default:
+      return "#91c744";
+  }
 }
 
 function CalendarPage() {
@@ -73,12 +108,22 @@ function CalendarPage() {
     id: activity.id.toString(),
     title: activity.type,
     date: activity.date,
-    color: "#3b82f6",
+    color: getActivityColor(activity.type),
     extendedProps: {
       details: formatActivityDetails(activity),
       responsiblePersonName: activity.responsiblePersonName,
     },
   }));
+
+  const coloredEvents = useMemo(
+  () =>
+    events.map(event => ({
+      ...event,
+      color: getActivityColor(String(event.title ?? ""))
+    })),
+  [events]
+);
+
   const handleMonthPdfExport = () => {
   fetch(
     `/api/activities/month/pdf?year=${currentDate.getFullYear()}&month=${currentDate.getMonth() + 1}`
@@ -106,7 +151,7 @@ function CalendarPage() {
       <div className="page-header">
         <h1>Kalender</h1>
         {/* I listvyn finns inga dagrutor att klicka på, så knappen behövs i mobilen */}
-        <button type="button" className="page-add-button" onClick={() => setSelectedDate(today())}>
+        <button type="button" className="page-add-button calendar-new-activity-button" onClick={() => setSelectedDate(today())}>
           + Ny aktivitet
         </button>
       </div>
@@ -121,12 +166,17 @@ function CalendarPage() {
           onSelect={(activity) => navigate(`/activities/${activity.id}`)}
         />
       )}
-      <button
-        onClick={handleMonthPdfExport}
-      >
-          Exportera månad till PDF
-      </button>
-
+     {isMobile && (
+  <div className="calendar-export-row">
+    <button
+      type="button"
+      className="calendar-export-button"
+      onClick={handleMonthPdfExport}
+    >
+      Exportera månad till PDF
+    </button>
+  </div>
+)}
       <FullCalendar
         // Ny key = kalendern byggs om, så att rätt startvy används
         // när man går mellan mobil och dator
@@ -136,6 +186,17 @@ function CalendarPage() {
         // Mobil: en lista över veckan. Dator: hela månaden.
         initialView={isMobile ? "listWeek" : "dayGridMonth"}
         displayEventTime={false}
+        colorScheme="dark"
+
+        buttons={{
+      exportPdf: {
+        text: "Exportera månad till PDF",
+        className: "calendar-export-button",
+        click: () => {
+          void handleMonthPdfExport();
+        }
+      }
+    }}
         
         datesSet={(dateInfo) => {
           setCurrentDate(dateInfo.view.currentStart);
@@ -143,14 +204,24 @@ function CalendarPage() {
         // Kortare rubrik i mobilen: "30 nov.–6 dec." i stället för "30 november–6 december 2026"
         titleFormat={isMobile ? { month: "short", day: "numeric" } : undefined}
         headerToolbar={
-          isMobile
-            ? { left: "title", right: "prev,next" }
-            : { left: "prev,next today", center: "title", right: "dayGridMonth,listWeek" }
+        isMobile
+          ? { left: "title", right: "prev,next" }
+          : {
+              left: "prev,next today",
+              center: "title",
+              right: "exportPdf dayGridMonth,listWeek"
+            }
         }
         // I mobilen hamnar resten av knapparna under kalendern, nära tummen
-        footerToolbar={isMobile ? { left: "today", right: "listWeek,dayGridMonth" } : false}
-        events={events}
-        height="auto"
+        footerToolbar={isMobile ? { left: "today", right: "exportPdf listWeek,dayGridMonth" } : false}
+        events={coloredEvents}
+        fixedWeekCount={false}
+        height={
+          isMobile
+            ? "auto"
+            : "clamp(520px, calc(100dvh - 280px), 900px)"
+        }
+        dayMaxEvents={isMobile ? 1 : 2}
         eventContent={(arg) => {
           const details = arg.event.extendedProps.details as string;
           const person = arg.event.extendedProps.responsiblePersonName as string | null;
