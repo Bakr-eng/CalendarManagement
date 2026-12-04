@@ -65,14 +65,12 @@
   font-size: 18px;
 }
 
-/* Knappen "Saknar ansvarig" – gul */
 .home-missing {
   border-color: var(--home-warning);
   color: var(--home-warning);
   cursor: pointer;
 }
 
-.home-missing:hover,
 .home-missing-active {
   background: var(--home-warning);
   color: #fff;
