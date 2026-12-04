@@ -43,6 +43,8 @@ function HomePage() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // true = listan visar bara aktiviteter som saknar ansvarig
+  const [showMissingOnly, setShowMissingOnly] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -73,43 +75,39 @@ function HomePage() {
   const weekStart = toDateKey(addDays(now, -daysSinceMonday));
   const weekEnd = toDateKey(addDays(now, 6 - daysSinceMonday));
 
+  const byDate = (a: Activity, b: Activity) => activityDateKey(a).localeCompare(activityDateKey(b));
+
   const upcoming = activities
     .filter((a) => activityDateKey(a) >= today && activityDateKey(a) <= inSevenDays)
-    .sort((a, b) => activityDateKey(a).localeCompare(activityDateKey(b)));
+    .sort(byDate);
 
   const todayCount = activities.filter((a) => activityDateKey(a) === today).length;
   const weekCount = activities.filter(
     (a) => activityDateKey(a) >= weekStart && activityDateKey(a) <= weekEnd,
   ).length;
-  // Bara kommande aktiviteter – gamla utan ansvarig spelar ingen roll längre
-  const missingResponsible = activities.filter(
-    (a) => activityDateKey(a) >= today && !a.responsiblePersonName,
-  ).length;
 
-  const stats = [
-    { label: "Idag", icon: "📅", value: todayCount },
-    { label: "Denna vecka", icon: "🗓️", value: weekCount },
-    {
-      label: "Saknar ansvarig",
-      icon: "⚠️",
-      value: missingResponsible,
-      warning: missingResponsible > 0,
-    },
-  ];
+  // Alla kommande aktiviteter utan ansvarig (inte bara 7 dagar framåt).
+  // Gamla räknas inte – de är redan över.
+  const missingResponsible = activities
+    .filter((a) => activityDateKey(a) >= today && !a.responsiblePersonName)
+    .sort(byDate);
+
+  // Det som visas i listan: kommande 7 dagar, eller bara de som saknar ansvarig
+  const listedActivities = showMissingOnly ? missingResponsible : upcoming;
 
   // "Bakr Ahmed" -> "Bakr"
   const firstName = user?.fullName.split(" ")[0] ?? "";
 
   return (
     <div className="home">
+      {/* Namn till vänster, datum till höger */}
       <header className="home-header">
-        <p className="home-date">
-          {now.toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" })}
-        </p>
         <h1>
           {greeting()}, {firstName} 👋
         </h1>
-        <p className="home-subtitle">Här är det som händer de närmaste dagarna.</p>
+        <p className="home-date">
+          {now.toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" })}
+        </p>
       </header>
 
       {isLoading && <p>Laddar...</p>}
@@ -117,35 +115,43 @@ function HomePage() {
 
       {!isLoading && !error && (
         <>
-          {/* ---------- Siffror ---------- */}
+          {/* ---------- Siffror: "Idag: 2" ---------- */}
           <div className="home-stats">
-            {stats.map((stat) => (
-              <div
-                key={stat.label}
-                className={stat.warning ? "home-stat home-stat-warning" : "home-stat"}
+            <span className="home-stat">
+              Idag: <strong>{todayCount}</strong>
+            </span>
+            <span className="home-stat">
+              Denna vecka: <strong>{weekCount}</strong>
+            </span>
+
+            {/* Knapp som växlar listan. Visas bara när något saknar ansvarig. */}
+            {missingResponsible.length > 0 && (
+              <button
+                type="button"
+                className={
+                  showMissingOnly
+                    ? "home-stat home-missing home-missing-active"
+                    : "home-stat home-missing"
+                }
+                aria-pressed={showMissingOnly}
+                onClick={() => setShowMissingOnly((prev) => !prev)}
               >
-                <span className="home-stat-icon" aria-hidden="true">
-                  {stat.icon}
-                </span>
-                <span className="home-stat-text">
-                  <span className="home-stat-value">{stat.value}</span>
-                  <span className="home-stat-label">{stat.label}</span>
-                </span>
-              </div>
-            ))}
+                ⚠ Saknar ansvarig: <strong>{missingResponsible.length}</strong>
+              </button>
+            )}
           </div>
 
-          {/* ---------- Kommande 7 dagar ---------- */}
+          {/* ---------- Listan ---------- */}
           <section className="home-section">
-            <h2>📅 Kommande 7 dagar</h2>
+            <h2>{showMissingOnly ? "⚠ Saknar ansvarig" : "📅 Kommande 7 dagar"}</h2>
 
-            {upcoming.length === 0 ? (
+            {listedActivities.length === 0 ? (
               <p className="home-empty">
                 Inga aktiviteter de närmaste 7 dagarna. <Link to="/calendar">Öppna kalendern</Link>
               </p>
             ) : (
               <ul className="home-list">
-                {upcoming.map((activity) => (
+                {listedActivities.map((activity) => (
                   <li key={activity.id}>
                     <Link to={`/activities/${activity.id}`} className="home-item">
                       <span className="home-item-date">{formatDay(activityDateKey(activity))}</span>

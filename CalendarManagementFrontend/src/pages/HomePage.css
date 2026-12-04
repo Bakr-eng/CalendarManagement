@@ -1,6 +1,6 @@
 .home {
-  --home-accent: #ee6a2c;
-  --home-warning: #d97706;
+  --home-accent: #0f766e;
+  --home-warning: #db9336;
 
   max-width: 860px;
   margin: 0 auto;
@@ -8,20 +8,15 @@
   text-align: left;
 }
 
-/* ---------- Hälsning ---------- */
+/* ---------- Hälsning: namn till vänster, datum till höger ---------- */
 
 .home-header {
-  margin-bottom: 24px;
-}
-
-/* Datumet som en liten rubrik ovanför hälsningen */
-.home-date {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--home-accent);
+  display: flex;
+  flex-wrap: wrap; /* i mobilen hamnar datumet under namnet */
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 20px;
 }
 
 .home-header h1 {
@@ -31,71 +26,64 @@
   color: var(--text-h);
 }
 
-.home-subtitle {
-  margin: 6px 0 0;
-  font-size: 16px;
-  color: var(--text);
-}
-
-/* ---------- Siffror ---------- */
-
-.home-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 32px;
-}
-
-/* Ikon till vänster, siffra och text till höger */
-.home-stat {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+.home-date {
+  margin: 0;
+  padding: 6px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--code-bg);
-}
-
-.home-stat-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--bg);
-  font-size: 20px;
-}
-
-.home-stat-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.home-stat-value {
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 17px;
+  font-weight: 600;
   color: var(--text-h);
 }
 
-.home-stat-label {
-  font-size: 15px;
-  color: var(--text);
+/* "fredag 4 december" -> "Fredag 4 december" */
+.home-date::first-letter {
+  text-transform: uppercase;
 }
 
-/* Gul när något behöver åtgärdas */
-.home-stat-warning {
+/* ---------- Siffror: "Idag: 2" ---------- */
+
+.home-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.home-stat {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  font: inherit;
+  font-size: 16px;
+  color: var(--text-h);
+}
+
+.home-stat strong {
+  font-size: 18px;
+}
+
+/* Knappen "Saknar ansvarig" – gul */
+.home-missing {
   border-color: var(--home-warning);
-}
-
-.home-stat-warning .home-stat-value {
   color: var(--home-warning);
+  cursor: pointer;
 }
 
-/* ---------- Kommande 7 dagar ---------- */
+.home-missing:hover,
+.home-missing-active {
+  background: var(--home-warning);
+  color: #fff;
+}
+
+.home-missing:focus-visible {
+  outline: 2px solid var(--home-warning);
+  outline-offset: 2px;
+}
+
+/* ---------- Listan ---------- */
 
 .home-section h2 {
   margin: 0 0 12px;
@@ -185,23 +173,8 @@
     font-size: 24px;
   }
 
-  /* Tre smala rutor: ingen ikon, siffra och text centrerat */
-  .home-stats {
-    gap: 8px;
-  }
-
-  .home-stat {
-    justify-content: center;
-    padding: 12px 8px;
-    text-align: center;
-  }
-
-  .home-stat-icon {
-    display: none;
-  }
-
-  .home-stat-label {
-    font-size: 13px;
+  .home-date {
+    font-size: 15px;
   }
 
   /* Datum överst, ansvarig under platsen */
