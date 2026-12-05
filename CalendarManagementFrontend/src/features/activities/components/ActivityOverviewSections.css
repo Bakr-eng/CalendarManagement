@@ -14,7 +14,7 @@
 
 .overview-sections-heading h2 {
   margin: 0 0 8px;
-  color: #d9aa1c;
+  color: var(--uv-primary);
   font-size: 24px;
 }
 
@@ -52,12 +52,12 @@
 }
 
 .overview-section-card:hover {
-  border-color: #d9aa1c;
+  border-color: var(--uv-primary);
   background: #282930;
 }
 
 .overview-section-card:focus-visible {
-  outline: 2px solid #d9aa1c;
+  outline: 2px solid var(--uv-primary);
   outline-offset: 3px;
 }
 
@@ -96,7 +96,7 @@
 .overview-section-link {
   margin-top: auto;
   align-self: flex-end;
-  color: #d9aa1c;
+  color: var(--uv-primary);
   font-size: 13px;
   font-weight: 600;
 }

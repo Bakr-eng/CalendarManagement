@@ -33,7 +33,7 @@
   font-size: 30px;
   line-height: 1.2;
   font-weight: 600;
-  color: #d9aa1c;
+  color: var(--uv-text);
   text-align: left;
 }
 
@@ -104,7 +104,7 @@
 .attachment-download,
 .attachment-delete {
   background: transparent;
-  color: #d9aa1c;
+  color: var(--uv-primary);
   border: none;
   text-decoration: none;
   cursor: pointer;
@@ -150,13 +150,13 @@
 }
 
 .attachment-dropzone.dragging {
-  border-color: #d9aa1c;
+  border-color: var(--uv-primary);
   background: #302818;
 }
 
 .attachment-dropzone-icon {
   font-size: 34px;
-  color: #d9aa1c;
+  color: var(--uv-primary);
   pointer-events: none;
 }
 
@@ -214,7 +214,7 @@
 }
 
 .attachment-filename-button:hover {
-  color: #d9aa1c;
+  color: var(--uv-primary);
   text-decoration: underline;
 }
 

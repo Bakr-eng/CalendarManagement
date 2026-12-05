@@ -192,7 +192,7 @@ useEffect(() => {
         <button
           onClick={addItem}
           style={{
-            backgroundColor: "#d8a80a",
+            backgroundColor: "var(--uv-primary)",
             color: "#000",
             border: "none",
             padding: "8px 14px",

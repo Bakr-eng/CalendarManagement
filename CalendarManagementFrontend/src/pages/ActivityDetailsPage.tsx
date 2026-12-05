@@ -70,7 +70,7 @@ function ActivityDetailsPage() {
 
   if (!activity) {
     return (
-      <div style={{ padding: "20px", color: "yellow" }}>
+      <div style={{ padding: "20px", color: "var(--uv-text)" }}>
         <p>Laddar aktivitet...</p>
       </div>
     );
