@@ -116,11 +116,11 @@ function HomePage() {
       {!isLoading && !error && (
         <>
           {/* ---------- Siffror: "Idag: 2" ---------- */}
-          <div className="home-stats">
-            <span className="home-stat">
+          <div className="home-summary">
+            <span className="home-summary-item">
               Idag: <strong>{todayCount}</strong>
             </span>
-            <span className="home-stat">
+            <span className="home-summary-item">
               Denna vecka: <strong>{weekCount}</strong>
             </span>
 
@@ -130,8 +130,8 @@ function HomePage() {
                 type="button"
                 className={
                   showMissingOnly
-                    ? "home-stat home-missing home-missing-active"
-                    : "home-stat home-missing"
+                    ? "home-summary-item home-missing home-missing-active"
+                    : "home-summary-item home-missing"
                 }
                 aria-pressed={showMissingOnly}
                 onClick={() => setShowMissingOnly((prev) => !prev)}
