@@ -28,24 +28,29 @@
 
 .activity-summary-header h2 {
   margin: 0;
-  color: #d9aa1c;
+  color: var(--uv-primary);
   font-size: 25px;
   font-weight: 600;
 }
 
 .activity-summary-pdf {
-  background: #d9aa1c;
-  color: #111;
+  background: #242e23;
+  color: #ffffff;
   padding: 11px 16px;
-  border: none;
-  border-radius: 7px;
+  border: 1px solid #456b27;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .activity-summary-pdf:hover {
-  background: #efc342;
+  background: #31452b;
+  border-color: var(--uv-primary);
 }
 
 .activity-summary-details {
@@ -66,7 +71,7 @@
 
 .activity-summary-details strong,
 .activity-summary-details b {
-  color: #d9aa1c;
+  color: var(--uv-primary);
 }
 
 @media (max-width: 650px) {

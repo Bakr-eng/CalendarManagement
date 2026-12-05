@@ -19,7 +19,7 @@
 
 .hotel-fields-header h1 {
   margin: 0 0 8px;
-  color: #d9aa1c;
+  color: var(--uv-primary);
   font-size: 28px;
 }
 
@@ -40,7 +40,6 @@
 
 .hotel-field-card {
   padding: 20px;
-  margin-top: 16px;
   background: #202126;
   border: 1px solid #444;
   border-radius: 10px;
@@ -63,6 +62,7 @@
   font-size: 12px;
 }
 
+
 .hotel-field-input {
   width: 100%;
   box-sizing: border-box;
@@ -71,7 +71,22 @@
   border-radius: 6px;
   padding: 12px;
   color: white;
+  font: inherit;
   font-size: 14px;
+}
+
+/* Vanliga fält, exempelvis Starttid och Sluttid */
+input.hotel-field-input {
+  height: 44px;
+  min-height: 0;
+}
+
+/* Större textområde för Beskrivning */
+textarea.hotel-field-textarea {
+  height: auto;
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
 }
 
 .hotel-field-bottom {
@@ -87,20 +102,40 @@
   cursor: pointer;
 }
 
-.hotel-field-bottom button {
-  background: #d9aa1c;
-  border: 0;
-  border-radius: 6px;
-  padding: 10px 18px;
-  color: #111;
-  font-weight: 600;
-  cursor: pointer;
+/* Gemensam Spara-knapp för hela sektionen */
+.hotel-save-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
 }
 
-.hotel-field-bottom button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+/* Standardlayout för alla sektioner */
+.hotel-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
 }
+
+/* Dagschema – två kolumner */
+.hotel-fields-grid--schedule {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Sista kortet i Dagschema fyller hela bredden */
+.hotel-fields-grid--schedule > .hotel-field-card:last-child {
+  grid-column: 1 / -1;
+}
+
+/* Mobil – alla fält under varandra */
+@media (max-width: 700px) {
+  .hotel-fields-grid--schedule {
+    grid-template-columns: 1fr;
+  }
+}
+
+  .hotel-field-card-wide {
+    grid-column: auto;
+  }
 
 .hotel-error {
   color: #ff9292;
