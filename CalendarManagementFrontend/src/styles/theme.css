@@ -1,0 +1,65 @@
+
+:root {
+  /* Bakgrunder */
+  --uv-bg: #151817;
+  --uv-sidebar: #1b201d;
+  --uv-card: #202521;
+  --uv-input: #282e29;
+  --uv-hover: #2b3828;
+
+  /* Gröna accentfärger */
+  --uv-primary: #91c744;
+  --uv-primary-hover: #a7db5d;
+  --uv-primary-dark: #456b27;
+  --uv-primary-soft: rgba(145, 199, 68, 0.12);
+
+  /* Text */
+  --uv-text: #f0f3ed;
+  --uv-text-secondary: #a5aea3;
+
+  /* Kanter */
+  --uv-border: #343e34;
+
+  /* Statusfärger */
+  --uv-error: #dc3545;
+  --uv-warning: #f2b92f;
+  --uv-success: #45a049;
+}
+
+body {
+  background: var(--uv-bg);
+  color: var(--uv-text);
+}
+
+/* Gemensam markering vid tangentbordsnavigering */
+:focus-visible {
+  outline-color: var(--uv-primary);
+}
+
+/* Gemensamma primära knappar */
+.uv-primary-button {
+  background: var(--uv-primary);
+  color: var(--uv-text);
+  border: 1px solid var(--uv-primary);
+  border-radius: 8px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.uv-primary-button:hover {
+  background: var(--uv-primary-hover);
+  border-color: var(--uv-primary-hover);
+}
+
+.uv-primary-button:focus-visible {
+  outline: 2px solid var(--uv-primary);
+  outline-offset: 3px;
+}
+
+.uv-primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

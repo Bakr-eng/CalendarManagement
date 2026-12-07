@@ -134,67 +134,79 @@ function applySavedInformation(
   setShowSavedSuggestions(false);
 }
 
-async function saveField(field: InformationField) {
-  const draft = drafts[field.fieldKey] ?? {
-    value: field.value,
-    manuallyCompleted: field.manuallyCompleted
-  };
 
-  setSavingKey(field.fieldKey);
+async function saveAllFields() {
+  const changedFields = fields.filter(
+    field => drafts[field.fieldKey] !== undefined
+  );
+
+  if (changedFields.length === 0) return;
+
+  setSavingKey("all");
   setError("");
 
+  let updatedFields = [...fields];
+  const savedKeys: string[] = [];
+
   try {
-    const response = await fetch(
-      `${baseUrl}/${field.fieldKey}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(draft)
+    for (const field of changedFields) {
+      const draft = drafts[field.fieldKey];
+
+      const response = await fetch(
+        `${baseUrl}/${field.fieldKey}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(draft)
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Kunde inte spara ${field.label}.`);
       }
-    );
 
-    if (!response.ok) {
-      throw new Error(`Kunde inte spara ${field.label}.`);
+      const saved: InformationField = await response.json();
+
+      updatedFields = updatedFields.map(item =>
+        item.fieldKey === saved.fieldKey ? saved : item
+      );
+
+      savedKeys.push(field.fieldKey);
     }
-
-    const saved: InformationField = await response.json();
-
-    // Uppdatera fältet i formuläret
-    const updatedFields = fields.map(item =>
-      item.fieldKey === saved.fieldKey ? saved : item
-    );
-
-    setFields(updatedFields);
-
-    // Rensa utkastet
-    setDrafts(previous => {
-      const next = { ...previous };
-      delete next[field.fieldKey];
-      return next;
-    });
-
-    // Beräkna statusen efter sparning
-    const completedCount = updatedFields.filter(
-      item => item.isComplete
-    ).length;
-
-    const newStatus = getChecklistStatus(
-      updatedFields.length,
-      completedCount
-    ).status;
-
-    // Uppdatera sidomenyn direkt
-    onSaved?.(newStatus);
-
   } catch (err) {
     setError(
       err instanceof Error
         ? err.message
-        : "Kunde inte spara."
+        : "Kunde inte spara ändringarna."
     );
   } finally {
+    if (savedKeys.length > 0) {
+      setFields(updatedFields);
+
+      setDrafts(previous => {
+        const next = { ...previous };
+
+        for (const key of savedKeys) {
+          delete next[key];
+        }
+
+        return next;
+      });
+
+      const completedCount = updatedFields.filter(
+        item => item.isComplete
+      ).length;
+
+      const newStatus = getChecklistStatus(
+        updatedFields.length,
+        completedCount
+      ).status;
+
+      onSaved?.(newStatus);
+    }
+
     setSavingKey(null);
   }
 }
@@ -228,6 +240,12 @@ async function saveField(field: InformationField) {
 
       {error && <p className="hotel-error">{error}</p>}
 
+      <div
+        className={`hotel-fields-grid ${
+          title === "Dagschema" ? "hotel-fields-grid--schedule" : ""
+        }`}
+      >
+
       {fields.map(field => {
         const draft = drafts[field.fieldKey] ?? {
           value: field.value,
@@ -235,14 +253,13 @@ async function saveField(field: InformationField) {
         };
 
         const isDirty = drafts[field.fieldKey] !== undefined;
-        const isSaving = savingKey === field.fieldKey;
+        const isSaving = savingKey !== null;
 
         return (
           <div
             className={`hotel-field-card ${
               field.isComplete ? "complete" : "incomplete"
             }`}
-            key={field.fieldKey}
           >
             <div className="hotel-field-title">
               <strong>{field.label}</strong>
@@ -255,28 +272,43 @@ async function saveField(field: InformationField) {
                     : "Saknas"}
               </span>
             </div>
+            
+            {field.label.toLowerCase() === "beskrivning" ? (
+              <textarea
+                className="hotel-field-input hotel-field-textarea"
+                value={draft.value}
+                disabled={isSaving}
+                rows={4}
+                placeholder="Ange beskrivning..."
+                onChange={(event) => {
+                  updateDraft(field, {
+                    value: event.target.value
+                  });
+                }}
+              />
+            ) : (
+              <input
+                className="hotel-field-input"
+                type="text"
+                value={draft.value}
+                disabled={isSaving}
+                placeholder={`Ange ${field.label.toLowerCase()}...`}
+                onChange={(event) => {
+                  updateDraft(field, {
+                    value: event.target.value
+                  });
 
-            <input
-              className="hotel-field-input"
-              type="text"
-              value={draft.value}
-              disabled={isSaving}
-              placeholder={`Ange ${field.label.toLowerCase()}...`}
-              onChange={event => {
-                updateDraft(field, {
-                  value: event.target.value
-                });
-
-                if (field.fieldKey === nameFieldKey) {
-                  setShowSavedSuggestions(true);
-                }
-              }}
-              onKeyDown={event => {
-                if (event.key === "Escape") {
-                  setShowSavedSuggestions(false);
-                }
-              }}
-            />
+                  if (field.fieldKey === nameFieldKey) {
+                    setShowSavedSuggestions(true);
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    setShowSavedSuggestions(false);
+                  }
+                }}
+              />
+            )}
 
               {field.fieldKey === nameFieldKey &&
                 showSavedSuggestions && (
@@ -304,17 +336,29 @@ async function saveField(field: InformationField) {
                 Markera som klar manuellt
               </label>
 
-              <button
-                type="button"
-                disabled={!isDirty || savingKey !== null}
-                onClick={() => void saveField(field)}
-              >
-                {isSaving ? "Sparar..." : "Spara"}
-              </button>
             </div>
-          </div>
-        );
-      })}
-    </section>
-  );
+          
+        </div>
+      );
+    })}
+  </div>
+
+    <div className="hotel-save-actions">
+      <button
+        type="button"
+        className="uv-primary-button"
+        onClick={() => void saveAllFields()}
+        disabled={
+          savingKey !== null ||
+          !fields.some(
+            field => drafts[field.fieldKey] !== undefined
+          )
+        }
+      >
+        {savingKey !== null ? "Sparar..." : "Spara ändringar"}
+      </button>
+    </div>
+  </section>
+);
+
 }

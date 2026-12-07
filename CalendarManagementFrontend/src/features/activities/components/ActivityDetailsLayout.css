@@ -19,8 +19,8 @@
   align-items: center;
 
   padding: 11px 18px;
-  background-color: #d9aa1c;
-  color: #111;
+  background-color: var(--uv-primary);
+  color: #141814;
 
   text-decoration: none;
   font-size: 14px;
@@ -31,7 +31,7 @@
 }
 
 .activity-topbar a.activity-back:hover {
-  background-color: #f0c43c;
+  background-color: var(--uv-primary-hover);
 }
 
 
@@ -54,6 +54,7 @@
 
 /* Vänstermeny */
 
+
 .activity-sidebar {
   position: sticky;
   top: 0;
@@ -65,17 +66,24 @@
 
   padding: 28px 16px;
 
-  background-color: #1d1e24;
+  background: linear-gradient(
+    180deg,
+    #1a1d24 0%,
+    #181b22 45%,
+    #151a18 100%
+  );
+
   border: none;
-  border-right: 1px solid #333;
+  border-right: 1px solid rgba(145, 199, 68, 0.18);
   border-radius: 0;
 }
+
 
 .activity-sidebar h2 {
   margin: 0 0 24px;
   padding: 0 12px;
 
-  color: #d9aa1c;
+  color: var(--uv-primary);
   font-size: 20px;
   font-weight: 600;
 }
@@ -106,25 +114,30 @@
     color 0.15s ease;
 }
 
+
+/* Hover på sidomenyn */
 .activity-nav-item:hover {
-  background-color: #303139;
+  background-color: #283426;
+  color: #b4df8d;
 }
 
+/* Aktiv sektion, exempelvis Översikt */
 .activity-nav-item.active {
-  background-color: #d9aa1c;
-  color: #111;
+  background-color: #2b3928;
+  color: #b4df8d;
   font-weight: 600;
 }
 
+/* Hover på aktiv sektion */
 .activity-nav-item.active:hover {
-  background-color: #e9bb2b;
+  background-color: #344832;
 }
 
+/* Fokusmarkering */
 .activity-nav-item:focus-visible {
-  outline: 2px solid #d9aa1c;
+  outline: 2px solid var(--uv-primary);
   outline-offset: 2px;
 }
-
 
 /* Huvudinnehåll */
 
@@ -142,7 +155,7 @@
 
 .activity-card {
   background-color: #080000;
-  color: #d8a80a;
+  color: var(--uv-text);
   padding: 24px;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(236, 195, 13, 0.1);
