@@ -68,6 +68,9 @@ builder.Services.AddScoped<IInformationFieldService, InformationFieldService>();
 // Saved Information
 builder.Services.AddScoped<ISavedInformationRepository, SavedInformationRepository>();
 builder.Services.AddScoped<ISavedInformationService, SavedInformationService>();
+// Customer Submissions
+builder.Services.AddScoped<ICustomerSubmissionRepository, CustomerSubmissionRepository>();
+builder.Services.AddScoped<ICustomerSubmissionService, CustomerSubmissionService>();
 
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
@@ -144,6 +147,7 @@ app.MapInformationFieldEndpoints();
 app.MapAttachmentEndpoints();
 app.MapAuthEndpoints();
 app.MapSavedInformationEndpoints();
+app.MapCustomerSubmissionEndpoints();
 
 
 // ---------- Start ----------

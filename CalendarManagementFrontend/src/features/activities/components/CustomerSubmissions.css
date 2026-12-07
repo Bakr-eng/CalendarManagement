@@ -1,0 +1,29 @@
+.submission-card {
+  max-width: 480px;
+  margin: 12px auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--code-bg);
+  text-align: center;
+}
+
+.submission-card h3 {
+  margin: 0 0 16px;
+}
+
+.submission-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.submission-value {
+  opacity: 0.9;
+}
+.submission-status {
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+

@@ -6,7 +6,8 @@ export type Section =
   | "technical"
   | "contact"
   | "venue"
-  | "attachments";
+  | "attachments"
+  | "customer-submissions";
 
 export type SectionStatuses = Record<string, { status: string; itemCount: number }>;
 
@@ -20,4 +21,5 @@ export const sections: { id: Section; label: string; checklistTitle?: string }[]
   { id: "contact", label: "Kontakt", checklistTitle: "Kontakt" },
   { id: "venue", label: "Plats", checklistTitle: "Plats" },
   { id: "attachments", label: "Bilagor" },
+  { id: "customer-submissions", label: "Kundinskickningar", checklistTitle: "Kundinskickningar" },
 ];
