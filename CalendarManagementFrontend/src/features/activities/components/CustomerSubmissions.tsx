@@ -21,32 +21,44 @@ export default function CustomerSubmissions() {
   const [section, setSection] = useState("");
   const [fieldKey, setFieldKey] = useState("");
   const [value, setValue] = useState("");
-  const fieldOptions: Record<string, string[]> = {
+ const fieldOptions: Record<
+  string,
+  { key: string; label: string }[]
+> = {
   Hotell: [
-    "Hotellnamn",
-    "Adress",
-    "Incheckning",
-    "Utcheckning"
+    { key: "hotelName", label: "Hotellnamn" },
+    { key: "hotelAddress", label: "Adress" },
+    { key: "checkInTime", label: "Incheckningstid" }
   ],
+
+  Dagschema: [
+    { key: "startTime", label: "Starttid" },
+    { key: "endTime", label: "Sluttid" },
+    { key: "scheduleNotes", label: "Beskrivning" }
+  ],
+
   Resa: [
-    "Flygnummer",
-    "Avgångstid",
-    "Ankomsttid"
+    { key: "departure", label: "Avreseplats" },
+    { key: "destination", label: "Destination" },
+    { key: "transport", label: "Transport" }
   ],
-  Kontakt: [
-    "Kontaktperson",
-    "Telefon",
-    "E-post"
-  ],
+
   Teknik: [
-    "Ljud",
-    "Ljus",
-    "Övrigt"
+    { key: "equipment", label: "Utrustning" },
+    { key: "sound", label: "Ljud" },
+    { key: "lighting", label: "Ljus" }
   ],
+
+  Kontakt: [
+    { key: "contactName", label: "Kontaktperson" },
+    { key: "contactPhone", label: "Telefonnummer" },
+    { key: "contactEmail", label: "E-post" }
+  ],
+
   Plats: [
-    "Platsnamn",
-    "Adress",
-    "Stad"
+    { key: "venueName", label: "Arenanamn" },
+    { key: "venueAddress", label: "Adress" },
+    { key: "loadInTime", label: "Inlastningstid" }
   ]
 };
 
@@ -195,15 +207,15 @@ async function rejectSubmission(id: number) {
     </option>
 
     {(fieldOptions[section] ?? []).map(
-      option => (
-        <option
-          key={option}
-          value={option}
-        >
-          {option}
-        </option>
-      )
-    )}
+  option => (
+    <option
+      key={option.key}
+      value={option.key}
+    >
+      {option.label}
+    </option>
+  )
+)}
   </select>
 </div>
 

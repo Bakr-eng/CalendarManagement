@@ -3,11 +3,11 @@ using CalendarManagement.Domain.Entities;
 using CalendarManagement.Application.DTOs;
 using CalendarManagement.Domain.Enums;
 
-
 namespace CalendarManagement.Application.Services;
 
 public class CustomerSubmissionService(
-    ICustomerSubmissionRepository repository)
+    ICustomerSubmissionRepository repository,
+    IInformationFieldRepository informationFieldRepository)
     : ICustomerSubmissionService
 {
     public Task<List<CustomerSubmission>> GetByActivityAsync(
@@ -30,9 +30,10 @@ public class CustomerSubmissionService(
         await repository.SaveChangesAsync(
             ct);
     }
+
     public async Task<CustomerSubmissionDto> CreateAsync(
-    CreateCustomerSubmissionRequest request,
-    CancellationToken ct = default)
+        CreateCustomerSubmissionRequest request,
+        CancellationToken ct = default)
     {
         var submission = new CustomerSubmission
         {
@@ -46,7 +47,7 @@ public class CustomerSubmissionService(
         await repository.AddAsync(submission, ct);
         await repository.SaveChangesAsync(ct);
 
-                return new CustomerSubmissionDto(
+        return new CustomerSubmissionDto(
             submission.Id,
             submission.ActivityId,
             submission.Section,
@@ -59,13 +60,58 @@ public class CustomerSubmissionService(
         int id,
         CancellationToken ct = default)
     {
-        throw new NotImplementedException();
+        var submission = await repository.GetByIdAsync(id, ct);
+
+        if (submission is null)
+        {
+            throw new Exception(
+                $"Submission {id} hittades inte.");
+        }
+
+        var field = await informationFieldRepository.GetByKeyAsync(
+            submission.ActivityId,
+            submission.Section,
+            submission.FieldKey,
+            ct);
+
+        if (field is null)
+        {
+            field = new ActivityInformationField
+            {
+                ActivityId = submission.ActivityId,
+                Section = submission.Section,
+                FieldKey = submission.FieldKey,
+                Value = submission.Value
+            };
+
+            await informationFieldRepository.AddAsync(field, ct);
+        }
+        else
+        {
+            field.Value = submission.Value;
+        }
+
+        await informationFieldRepository.SaveChangesAsync(ct);
+
+        submission.Status = SubmissionStatus.Approved;
+
+        await repository.SaveChangesAsync(ct);
     }
 
     public async Task RejectAsync(
         int id,
         CancellationToken ct = default)
     {
-        throw new NotImplementedException();
+        var submission = await repository.GetByIdAsync(id, ct);
+
+        if (submission is null)
+        {
+            throw new Exception(
+                $"Submission {id} hittades inte.");
+        }
+
+        submission.Status = SubmissionStatus.Rejected;
+
+        await repository.SaveChangesAsync(ct);
     }
 }
