@@ -84,18 +84,6 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod());
 });
 
-const long maxUploadRequestSize = 110L * 1024 * 1024;
-
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.Limits.MaxRequestBodySize = maxUploadRequestSize;
-});
-
-builder.Services.Configure<FormOptions>(options =>
-{
-    options.MultipartBodyLengthLimit = maxUploadRequestSize;
-});
-
 builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-CSRF-TOKEN";
