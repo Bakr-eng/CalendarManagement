@@ -1,7 +1,10 @@
-﻿public record CustomerSubmissionDto(
+﻿using CalendarManagement.Domain.Enums;
+
+public record CustomerSubmissionDto(
     int Id,
     int ActivityId,
     string Section,
     string FieldKey,
-    string Value);
+    string Value,
+    SubmissionStatus Status);
 

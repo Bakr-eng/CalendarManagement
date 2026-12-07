@@ -49,6 +49,7 @@ public class CustomerSubmissionService(
             submission.ActivityId,
             submission.Section,
             submission.FieldKey,
-            submission.Value);
+            submission.Value,
+            submission.Status);
     }
 }
