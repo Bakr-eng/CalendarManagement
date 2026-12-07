@@ -7,8 +7,8 @@ using CalendarManagement.Infrastructure.Data;
 using CalendarManagement.Infrastructure.Identity;
 using CalendarManagement.Infrastructure.Repositories;
 using CalendarManagement.Infrastructure.Storage;
+using CalendarManagement.Infrastructure.Pdf;
 using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using QuestPDF.Infrastructure;
@@ -82,18 +82,6 @@ builder.Services.AddCors(options =>
         policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod());
-});
-
-const long maxUploadRequestSize = 110L * 1024 * 1024;
-
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.Limits.MaxRequestBodySize = maxUploadRequestSize;
-});
-
-builder.Services.Configure<FormOptions>(options =>
-{
-    options.MultipartBodyLengthLimit = maxUploadRequestSize;
 });
 
 builder.Services.AddAntiforgery(options =>

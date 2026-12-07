@@ -1,4 +1,5 @@
 ﻿using CalendarManagement.Application.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CalendarManagement.API.Endpoints
 {
@@ -54,7 +55,14 @@ namespace CalendarManagement.API.Endpoints
                     : Results.Created(
                         $"/api/activities/{activityId}/attachments/{created.Id}",
                         created);
-            });
+            })
+            .WithMetadata(
+                new RequestSizeLimitAttribute(110L * 1024 * 1024),
+                new RequestFormLimitsAttribute
+                {
+                    MultipartBodyLengthLimit = 110L * 1024 * 1024
+                }
+            );
 
             group.MapGet("/{attachmentId:int}/download", async (
                 int activityId,
