@@ -1,6 +1,8 @@
 ﻿using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Domain.Entities;
 using CalendarManagement.Application.DTOs;
+using CalendarManagement.Domain.Enums;
+
 
 namespace CalendarManagement.Application.Services;
 
@@ -44,12 +46,26 @@ public class CustomerSubmissionService(
         await repository.AddAsync(submission, ct);
         await repository.SaveChangesAsync(ct);
 
-        return new CustomerSubmissionDto(
+                return new CustomerSubmissionDto(
             submission.Id,
             submission.ActivityId,
             submission.Section,
             submission.FieldKey,
             submission.Value,
             submission.Status);
+    }
+
+    public async Task ApproveAsync(
+        int id,
+        CancellationToken ct = default)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task RejectAsync(
+        int id,
+        CancellationToken ct = default)
+    {
+        throw new NotImplementedException();
     }
 }

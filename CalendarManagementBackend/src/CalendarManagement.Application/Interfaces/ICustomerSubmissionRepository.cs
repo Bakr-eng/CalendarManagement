@@ -14,4 +14,7 @@ public interface ICustomerSubmissionRepository
 
     Task SaveChangesAsync(
         CancellationToken ct = default);
+    Task<CustomerSubmission?> GetByIdAsync(
+    int id,
+    CancellationToken ct = default);
 }

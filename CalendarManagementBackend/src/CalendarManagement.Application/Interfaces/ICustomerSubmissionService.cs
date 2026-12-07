@@ -15,4 +15,11 @@ public interface ICustomerSubmissionService
     Task<CustomerSubmissionDto> CreateAsync(
     CreateCustomerSubmissionRequest request,
     CancellationToken ct = default);
+    Task ApproveAsync(
+          int id,
+          CancellationToken ct = default);
+
+    Task RejectAsync(
+         int id,
+         CancellationToken ct = default);
 }

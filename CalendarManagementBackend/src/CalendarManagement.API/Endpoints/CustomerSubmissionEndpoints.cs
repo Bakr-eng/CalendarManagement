@@ -32,6 +32,25 @@ public static class CustomerSubmissionEndpoints
 
             return Results.Created($"/api/customer-submissions/{submission.Id}", submission);
         });
+        group.MapPut("/{id:int}/approve", async (
+    int id,
+    ICustomerSubmissionService service,
+    CancellationToken ct) =>
+{
+    await service.ApproveAsync(id, ct);
+
+    return Results.NoContent();
+});
+
+group.MapPut("/{id:int}/reject", async (
+    int id,
+    ICustomerSubmissionService service,
+    CancellationToken ct) =>
+{
+    await service.RejectAsync(id, ct);
+
+    return Results.NoContent();
+});
 
         return app;
     }

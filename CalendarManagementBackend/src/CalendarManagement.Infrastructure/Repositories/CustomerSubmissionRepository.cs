@@ -33,4 +33,13 @@ public class CustomerSubmissionRepository(
     {
         await db.SaveChangesAsync(ct);
     }
+    public Task<CustomerSubmission?> GetByIdAsync(
+    int id,
+    CancellationToken ct = default)
+{
+    return db.CustomerSubmissions
+        .FirstOrDefaultAsync(
+            s => s.Id == id,
+            ct);
+}
 }

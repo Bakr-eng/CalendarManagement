@@ -91,7 +91,39 @@ export default function CustomerSubmissions() {
       console.error(error);
     }
   }
+async function approveSubmission(id: number) {
+  await fetch(
+    `/api/customer-submissions/${id}/approve`,
+    {
+      method: "PUT"
+    }
+  );
 
+  setSubmissions(previous =>
+    previous.map(submission =>
+      submission.id === id
+        ? { ...submission, status: "Approved" }
+        : submission
+    )
+  );
+}
+
+async function rejectSubmission(id: number) {
+  await fetch(
+    `/api/customer-submissions/${id}/reject`,
+    {
+      method: "PUT"
+    }
+  );
+
+  setSubmissions(previous =>
+    previous.map(submission =>
+      submission.id === id
+        ? { ...submission, status: "Rejected" }
+        : submission
+    )
+  );
+}
   useEffect(() => {
     async function loadSubmissions() {
       try {
@@ -212,6 +244,22 @@ export default function CustomerSubmissions() {
   <div className="submission-value">
     {submission.value}
   </div>
+  <div className="submission-status">
+  Status: {submission.status}
+  <div className="submission-actions">
+  <button
+  onClick={() => approveSubmission(submission.id)}
+>
+  Godkänn
+</button>
+
+<button
+  onClick={() => rejectSubmission(submission.id)}
+>
+  Avvisa
+</button>
+</div>
+</div>
 </div>
 
         ))

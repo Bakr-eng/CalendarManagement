@@ -21,4 +21,9 @@
 .submission-value {
   opacity: 0.9;
 }
+.submission-status {
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
 
