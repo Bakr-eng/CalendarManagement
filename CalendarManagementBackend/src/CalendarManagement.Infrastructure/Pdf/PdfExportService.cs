@@ -2,9 +2,8 @@ using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
-using CalendarManagement.Domain.Entities;
 
-namespace CalendarManagement.Application.Services;
+namespace CalendarManagement.Infrastructure.Pdf;
 
 public class PdfExportService : IPdfExportService
 {
@@ -13,6 +12,13 @@ public class PdfExportService : IPdfExportService
         ActivityDto activity,
         List<ActivityPdfSectionDto> sections)
     {
+        var swedishTimeZone =
+            TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
+
+        var generatedAt = TimeZoneInfo.ConvertTime(
+            DateTimeOffset.UtcNow,
+            swedishTimeZone);
+
         return Document.Create(container =>
         {
             container.Page(page =>
@@ -68,11 +74,11 @@ public class PdfExportService : IPdfExportService
                             .FontSize(18)
                             .Bold();
 
+
                         foreach (var section in sections)
                         {
                             var total = section.Fields.Count;
-                            var completed = section.Fields.Count(
-                                f => f.IsComplete);
+                            var completed = section.Fields.Count(f => f.IsComplete);
 
                             var status = completed == 0
                                 ? "Ej påbörjad"
@@ -87,24 +93,31 @@ public class PdfExportService : IPdfExportService
                                     : "#B8860B";
 
                             column.Item()
-                                .PaddingTop(16)
-                                .Text($"{section.Name} - {status} ({completed}/{total})")
-                                .FontSize(14)
-                                .Bold()
-                                .FontColor(color);
+                                .PreventPageBreak()
+                                .Column(sectionColumn =>
+                                {
+                                    sectionColumn.Spacing(8);
 
-                            foreach (var field in section.Fields)
-                            {
-                                var value =
-                                    !string.IsNullOrWhiteSpace(field.Value)
-                                        ? field.Value
-                                        : field.ManuallyCompleted
-                                            ? "Klar manuellt (information saknas)"
-                                            : "Saknas";
+                                    sectionColumn.Item()
+                                        .PaddingTop(16)
+                                        .Text($"{section.Name} - {status} ({completed}/{total})")
+                                        .FontSize(14)
+                                        .Bold()
+                                        .FontColor(color);
 
-                                column.Item()
-                                    .Text($"{field.Label}: {value}");
-                            }
+                                    foreach (var field in section.Fields)
+                                    {
+                                        var value =
+                                            !string.IsNullOrWhiteSpace(field.Value)
+                                                ? field.Value
+                                                : field.ManuallyCompleted
+                                                    ? "Klar manuellt (information saknas)"
+                                                    : "Saknas";
+
+                                        sectionColumn.Item()
+                                            .Text($"{field.Label}: {value}");
+                                    }
+                                });
                         }
                     });
 
@@ -114,7 +127,7 @@ public class PdfExportService : IPdfExportService
                     {
                         text.Span("Genererad: ");
                         text.Span(
-                            DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+                            generatedAt.ToString("yyyy-MM-dd HH:mm"));
                     });
             });
         }).GeneratePdf();

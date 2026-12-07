@@ -1,5 +1,6 @@
 ﻿using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
+using CalendarManagement.Application.Services;
 
 namespace CalendarManagement.API.Endpoints;
 
@@ -49,34 +50,8 @@ public static class ActivityEndpoints
                 return Results.NotFound();
             }
 
-            string[] sectionNames =
-            [
-                "Dagschema",
-                "Hotell",
-                "Resa",
-                "Teknik",
-                "Kontakt",
-                "Plats"
-            ];
-
-            var pdfSections = new List<ActivityPdfSectionDto>();
-
-            foreach (var sectionName in sectionNames)
-            {
-                var fields = await informationFieldService.GetSectionAsync(
-                    id,
-                    sectionName,
-                    ct);
-
-                if (fields is null)
-                {
-                    return Results.NotFound();
-                }
-
-                pdfSections.Add(new ActivityPdfSectionDto(
-                    sectionName,
-                    fields));
-            }
+            var pdfSections = await informationFieldService.GetAllSectionsAsync(
+                id, ct);
 
             var pdf = pdfService.GenerateActivityPdf(
                 activity,
@@ -95,6 +70,12 @@ public static class ActivityEndpoints
     IPdfExportService pdfService,
     CancellationToken ct) =>
 {
+
+    if (month is < 1 or > 12 || year is < 1 or > 9999)
+    {
+        return Results.BadRequest("Ogiltigt år eller månad.");
+    }
+
     var activities = await activityService.GetAllAsync(
         new ActivityFilter(
             null,
