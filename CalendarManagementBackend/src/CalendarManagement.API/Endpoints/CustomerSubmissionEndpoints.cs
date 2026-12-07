@@ -1,4 +1,5 @@
 ﻿using CalendarManagement.Application.Interfaces;
+using CalendarManagement.Application.DTOs;
 
 namespace CalendarManagement.API.Endpoints;
 
@@ -20,6 +21,16 @@ public static class CustomerSubmissionEndpoints
                 ct);
 
             return Results.Ok(submissions);
+        });
+
+        group.MapPost("/", async (
+            CreateCustomerSubmissionRequest request,
+            ICustomerSubmissionService service,
+            CancellationToken ct) =>
+        {
+            var submission = await service.CreateAsync(request, ct);
+
+            return Results.Created($"/api/customer-submissions/{submission.Id}", submission);
         });
 
         return app;

@@ -1,4 +1,5 @@
-﻿using CalendarManagement.Domain.Entities;
+﻿using CalendarManagement.Application.DTOs;
+using CalendarManagement.Domain.Entities;
 
 namespace CalendarManagement.Application.Interfaces;
 
@@ -11,4 +12,7 @@ public interface ICustomerSubmissionService
     Task AddAsync(
         CustomerSubmission submission,
         CancellationToken ct = default);
+    Task<CustomerSubmissionDto> CreateAsync(
+    CreateCustomerSubmissionRequest request,
+    CancellationToken ct = default);
 }
