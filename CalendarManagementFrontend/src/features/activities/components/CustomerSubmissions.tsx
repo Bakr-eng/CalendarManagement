@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import "../../../styles/form.css";
+import "./CustomerSubmissions.css";
 
 type CustomerSubmission = {
   id: number;
@@ -19,6 +21,34 @@ export default function CustomerSubmissions() {
   const [section, setSection] = useState("");
   const [fieldKey, setFieldKey] = useState("");
   const [value, setValue] = useState("");
+  const fieldOptions: Record<string, string[]> = {
+  Hotell: [
+    "Hotellnamn",
+    "Adress",
+    "Incheckning",
+    "Utcheckning"
+  ],
+  Resa: [
+    "Flygnummer",
+    "Avgångstid",
+    "Ankomsttid"
+  ],
+  Kontakt: [
+    "Kontaktperson",
+    "Telefon",
+    "E-post"
+  ],
+  Teknik: [
+    "Ljud",
+    "Ljus",
+    "Övrigt"
+  ],
+  Plats: [
+    "Platsnamn",
+    "Adress",
+    "Stad"
+  ]
+};
 
   async function createSubmission(
     event: React.FormEvent
@@ -95,50 +125,95 @@ export default function CustomerSubmissions() {
 
   return (
     <section>
-      <h1>Customer Submissions</h1>
+      <h1>Kundinskickningar</h1>
 
-      <form onSubmit={createSubmission}>
-        <input
-          type="text"
-          placeholder="Sektion"
-          value={section}
-          onChange={e => setSection(e.target.value)}
-        />
+      <form
+        className="form"
+        onSubmit={createSubmission}
+      >
+        <div className="form-field">
+          <label>Sektion</label>
 
-        <input
-          type="text"
-          placeholder="Field Key"
-          value={fieldKey}
-          onChange={e => setFieldKey(e.target.value)}
-        />
+          <select
+  value={section}
+  onChange={e => {
+    setSection(e.target.value);
+    setFieldKey("");
+  }}
 
-        <input
-          type="text"
-          placeholder="Värde"
-          value={value}
-          onChange={e => setValue(e.target.value)}
-        />
+          >
+            <option value="">Välj sektion</option>
+            <option value="Hotell">Hotell</option>
+            <option value="Resa">Resa</option>
+            <option value="Teknik">Teknik</option>
+            <option value="Kontakt">Kontakt</option>
+            <option value="Plats">Plats</option>
+          </select>
+        </div>
 
-        <button type="submit">
-          Skapa submission
+        <div className="form-field">
+  <label>Rubrik</label>
+
+  <select
+    value={fieldKey}
+    onChange={e => setFieldKey(e.target.value)}
+  >
+    <option value="">
+      Välj rubrik
+    </option>
+
+    {(fieldOptions[section] ?? []).map(
+      option => (
+        <option
+          key={option}
+          value={option}
+        >
+          {option}
+        </option>
+      )
+    )}
+  </select>
+</div>
+
+        <div className="form-field">
+          <label>Information</label>
+
+          <input
+            type="text"
+            value={value}
+            onChange={e => setValue(e.target.value)}
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="form-submit"
+        >
+            Skicka in
         </button>
       </form>
+
+      <h2>Kundens inskickade information</h2>
 
       {submissions.length === 0 ? (
         <p>Inga submissions hittades.</p>
       ) : (
         submissions.map(submission => (
-          <div key={submission.id}>
-            <strong>{submission.section}</strong>
+          <div
+  key={submission.id}
+  className="submission-card"
+>
+  <h3>{submission.section}</h3>
 
-            <p>{submission.fieldKey}</p>
+  <div className="submission-title">
+    {submission.fieldKey}
+  </div>
 
-            <p>{submission.value}</p>
+  <div className="submission-value">
+    {submission.value}
+  </div>
+</div>
 
-            <p>
-              Status: {submission.status}
-            </p>
-          </div>
         ))
       )}
     </section>
