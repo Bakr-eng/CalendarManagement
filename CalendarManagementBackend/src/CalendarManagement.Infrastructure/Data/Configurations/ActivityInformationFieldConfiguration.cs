@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace CalendarManagement.Infrastructure.Configurations;
+namespace CalendarManagement.Infrastructure.Data.Configurations;
 
 public class ActivityInformationFieldConfiguration
     : IEntityTypeConfiguration<ActivityInformationField>

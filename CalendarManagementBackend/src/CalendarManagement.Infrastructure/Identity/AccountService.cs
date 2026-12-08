@@ -1,12 +1,13 @@
 ﻿using System.Security.Cryptography;
 using CalendarManagement.Application.Interfaces;
+using CalendarManagement.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace CalendarManagement.Infrastructure.Identity;
 
 // Implementerar IAccountService (från Application) med ASP.NET Core Identity.
-public class AccountService(UserManager<AppUser> userManager) : IAccountService
+public class AccountService(UserManager<AppUser> userManager, CalendarDbContext db) : IAccountService
 {
     public async Task<CreateAccountResult> CreateAsync(
         string email, string fullName, string role, string password, CancellationToken ct = default)
@@ -49,16 +50,22 @@ public class AccountService(UserManager<AppUser> userManager) : IAccountService
             return result;
         }
 
-        // Alla konton i EN fråga
-        var users = await userManager.Users
-            .Where(u => ids.Contains(u.Id))
+        // Konton och deras roll i EN fråga (SQL: JOIN mellan AspNetUsers,
+        // AspNetUserRoles och AspNetRoles). Förut hämtades rollen per konto.
+        // Inre join: konton utan roll kommer inte med. Det ska inte finnas några,
+        // eftersom CreateAsync tar bort kontot om rollen inte kunde sättas.
+        var rows = await (
+            from user in db.Users
+            join userRole in db.UserRoles on user.Id equals userRole.UserId
+            join role in db.Roles on userRole.RoleId equals role.Id
+            where ids.Contains(user.Id)
+            select new { user.Id, user.Email, RoleName = role.Name })
             .ToListAsync(ct);
 
-        
-        foreach (var user in users)
+        foreach (var row in rows)
         {
-            var roles = await userManager.GetRolesAsync(user);
-            result[user.Id] = new AccountInfo(user.Email ?? "", roles.FirstOrDefault() ?? "");
+            // TryAdd: skulle ett konto ha två roller används den första
+            result.TryAdd(row.Id, new AccountInfo(row.Email ?? "", row.RoleName ?? ""));
         }
 
         return result;
