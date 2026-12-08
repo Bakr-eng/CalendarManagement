@@ -1,5 +1,5 @@
-﻿using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Application.DTOs;
+using CalendarManagement.Application.Interfaces;
 
 namespace CalendarManagement.API.Endpoints;
 
@@ -42,15 +42,15 @@ public static class CustomerSubmissionEndpoints
     return Results.NoContent();
 });
 
-group.MapPut("/{id:int}/reject", async (
-    int id,
-    ICustomerSubmissionService service,
-    CancellationToken ct) =>
-{
-    await service.RejectAsync(id, ct);
+        group.MapPut("/{id:int}/reject", async (
+            int id,
+            ICustomerSubmissionService service,
+            CancellationToken ct) =>
+        {
+            await service.RejectAsync(id, ct);
 
-    return Results.NoContent();
-});
+            return Results.NoContent();
+        });
 
         return app;
     }

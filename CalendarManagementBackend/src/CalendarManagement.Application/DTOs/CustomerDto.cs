@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Domain.Enums;
+using CalendarManagement.Domain.Enums;
 
 namespace CalendarManagement.Application.DTOs;
 

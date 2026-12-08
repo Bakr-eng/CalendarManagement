@@ -1,7 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace CalendarManagement.Application.DTOs;
 
 public record CreateCustomerSubmissionRequest(

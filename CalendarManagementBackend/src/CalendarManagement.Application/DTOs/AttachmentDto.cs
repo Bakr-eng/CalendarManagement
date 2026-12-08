@@ -1,4 +1,4 @@
-﻿
+
 namespace CalendarManagement.Application.DTOs;
 
 public record AttachmentDto(

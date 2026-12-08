@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Application.Interfaces;
+using CalendarManagement.Application.Interfaces;
 using Microsoft.Extensions.Configuration;
 
 namespace CalendarManagement.Infrastructure.Storage;

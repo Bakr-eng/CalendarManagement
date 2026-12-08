@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Application.Exceptions;
+using CalendarManagement.Application.Exceptions;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Application.Services;
 using CalendarManagement.Domain.Entities;

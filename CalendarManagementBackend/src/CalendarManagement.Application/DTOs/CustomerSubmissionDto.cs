@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Domain.Enums;
+using CalendarManagement.Domain.Enums;
 
 public record CustomerSubmissionDto(
     int Id,

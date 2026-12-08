@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Domain.Constants;
+using CalendarManagement.Domain.Constants;
 using CalendarManagement.Infrastructure.Data;
 using CalendarManagement.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
@@ -69,4 +69,4 @@ public static class IdentityServiceExtensions
 
         return services;
     }
-} 
+}

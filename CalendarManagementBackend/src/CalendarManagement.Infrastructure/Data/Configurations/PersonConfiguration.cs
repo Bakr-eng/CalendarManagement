@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Domain.Entities;
+using CalendarManagement.Domain.Entities;
 using CalendarManagement.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

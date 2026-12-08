@@ -1,4 +1,5 @@
 namespace CalendarManagement.Domain.Entities;
+
 using CalendarManagement.Domain.Enums;
 
 public class CustomerSubmission

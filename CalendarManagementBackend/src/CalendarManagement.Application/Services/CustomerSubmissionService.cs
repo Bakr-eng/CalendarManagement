@@ -1,6 +1,6 @@
-﻿using CalendarManagement.Application.Interfaces;
-using CalendarManagement.Domain.Entities;
 using CalendarManagement.Application.DTOs;
+using CalendarManagement.Application.Interfaces;
+using CalendarManagement.Domain.Entities;
 using CalendarManagement.Domain.Enums;
 
 namespace CalendarManagement.Application.Services;
