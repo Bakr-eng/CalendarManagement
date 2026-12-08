@@ -25,6 +25,7 @@ import {
   type ActivityFilter,
 } from "../features/activities/services/activityService";
 import { MOBILE_QUERY, useMediaQuery } from "../useMediaQuery";
+import { getActivityTypeLabel } from "../features/activities/activityTypeLabels";
 
 // Dagens datum som "YYYY-MM-DD" (svenskt datumformat ser ut så)
 function today(): string {
@@ -106,7 +107,7 @@ function CalendarPage() {
 
   const events = activities.map((activity) => ({
     id: activity.id.toString(),
-    title: activity.type,
+    title: getActivityTypeLabel(activity.type),
     date: activity.date,
     color: getActivityColor(activity.type),
     extendedProps: {
@@ -230,7 +231,7 @@ function CalendarPage() {
 
           return (
             <div className="calendar-event">
-              <strong>{arg.event.title}</strong>
+              <strong>{getActivityTypeLabel(arg.event.title)}</strong>
               {showDetails && details && <span>{details}</span>}
               {showDetails && person && <span className="calendar-event-person">{person}</span>}
             </div>

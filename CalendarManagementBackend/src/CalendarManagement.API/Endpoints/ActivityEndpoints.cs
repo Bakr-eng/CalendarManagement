@@ -64,11 +64,11 @@ public static class ActivityEndpoints
         });
 
         group.MapGet("/month/pdf", async (
-    int year,
-    int month,
-    IActivityService activityService,
-    IPdfExportService pdfService,
-    CancellationToken ct) =>
+        int year,
+        int month,
+        IActivityService activityService,
+        IPdfExportService pdfService,
+        CancellationToken ct) =>
 {
 
     if (month is < 1 or > 12 || year is < 1 or > 9999)
@@ -109,6 +109,34 @@ public static class ActivityEndpoints
                 new { id = created.Id },
                 created);
         });
+
+        group.MapPut("/{id:int}", async (
+            int id,
+            CreateActivityRequest request,
+            IActivityService service,
+            CancellationToken ct) =>
+        {
+            var updated = await service.UpdateAsync(id, request, ct);
+
+            return updated is null
+                ? Results.NotFound()
+                : Results.Ok(updated);
+        })
+        .RequireAuthorization();
+
+        group.MapDelete("/{id:int}", async (
+            int id,
+            IActivityService service,
+            CancellationToken ct) =>
+        {
+            var deleted = await service.DeleteAsync(id, ct);
+
+            return deleted
+                ? Results.NoContent()
+                : Results.NotFound();
+        })
+        .RequireAuthorization();
+
 
         return app;
     }

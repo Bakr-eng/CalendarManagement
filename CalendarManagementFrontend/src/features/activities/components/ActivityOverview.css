@@ -88,3 +88,155 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Knappar på aktivitetsöversikten */
+.activity-summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.activity-summary-edit {
+  padding: 11px 16px;
+  background: var(--uv-primary);
+  color: #141814;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.activity-summary-edit:hover {
+  filter: brightness(1.1);
+}
+
+
+
+/* Redigeringsmodal */
+.activity-edit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.activity-edit-dialog {
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+
+  background: #202520;
+  border: 1px solid #394536;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.activity-edit-dialog .create-activity-form {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 28px;
+  box-sizing: border-box;
+
+  background: transparent;
+  color: #f5f5f5;
+}
+
+/* Rubrik */
+.activity-edit-dialog .create-activity-form h2 {
+  margin: 0 0 28px;
+  color: #f5f5f5;
+  text-align: center;
+  font-size: 24px;
+}
+
+/* Etiketter */
+.activity-edit-dialog .create-activity-form label {
+  display: block;
+  color: #f5f5f5;
+  text-align: center;
+  font-weight: 400;
+}
+
+/* Inmatningsfält */
+.activity-edit-dialog .create-activity-form input:not([type="checkbox"]),
+.activity-edit-dialog .create-activity-form select {
+  width: 100%;
+  box-sizing: border-box;
+
+  background: #252b26;
+  color: #f5f5f5;
+  border: 1px solid #374237;
+  border-radius: 8px;
+  padding: 11px 12px;
+}
+
+.activity-edit-dialog .create-activity-form input:focus-visible,
+.activity-edit-dialog .create-activity-form select:focus-visible {
+  outline: 2px solid var(--uv-primary);
+  outline-offset: 1px;
+}
+
+/* Avbryt */
+.activity-edit-dialog .create-activity-form button[type="button"] {
+  background: #303430;
+  color: #f5f5f5;
+  border: 1px solid #3b443b;
+  border-radius: 8px;
+}
+
+/* Spara ändringar */
+.activity-edit-dialog .create-activity-form button[type="submit"] {
+  background: var(--uv-primary);
+  color: #141814;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .activity-edit-dialog {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .activity-edit-dialog .create-activity-form {
+    padding: 20px;
+  }
+}
+
+.activity-summary-delete {
+  padding: 11px 16px;
+  background: transparent;
+  color: #ef7777;
+  border: 1px solid #a84242;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.activity-summary-delete:hover:not(:disabled) {
+  background: rgba(210, 65, 65, 0.15);
+}
+
+.activity-summary-delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.activity-delete-error {
+  color: #ef7777;
+  font-size: 13px;
+}
+

@@ -15,4 +15,11 @@ public interface IActivityService
     Task<ActivityDto> CreateAsync(
         CreateActivityRequest request,
         CancellationToken ct = default);
+    Task<ActivityDto?> UpdateAsync(
+    int id,
+    CreateActivityRequest request,
+    CancellationToken ct = default);
+    Task<bool> DeleteAsync(
+    int id,
+    CancellationToken ct = default);
 }
