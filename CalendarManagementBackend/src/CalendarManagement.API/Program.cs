@@ -21,7 +21,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddOpenApi();
-builder.Services.AddControllers();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
@@ -124,7 +123,6 @@ app.MapGet("/api/antiforgery/token",
         });
     });
 
-app.MapControllers();
 
 app.MapActivityEndpoints();
 app.MapCustomerEndpoints();
