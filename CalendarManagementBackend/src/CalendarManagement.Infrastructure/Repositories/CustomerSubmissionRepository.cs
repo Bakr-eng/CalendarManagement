@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Application.Interfaces;
+using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Domain.Entities;
 using CalendarManagement.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -36,10 +36,10 @@ public class CustomerSubmissionRepository(
     public Task<CustomerSubmission?> GetByIdAsync(
     int id,
     CancellationToken ct = default)
-{
-    return db.CustomerSubmissions
-        .FirstOrDefaultAsync(
-            s => s.Id == id,
-            ct);
-}
+    {
+        return db.CustomerSubmissions
+            .FirstOrDefaultAsync(
+                s => s.Id == id,
+                ct);
+    }
 }

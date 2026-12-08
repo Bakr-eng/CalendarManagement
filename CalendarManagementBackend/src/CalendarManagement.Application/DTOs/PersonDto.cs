@@ -1,8 +1,8 @@
-﻿namespace CalendarManagement.Application.DTOs;
+namespace CalendarManagement.Application.DTOs;
 
 public record PersonDto(
     int Id,
     string Name,
-    bool IsStaff,    
-    string? Email,     
+    bool IsStaff,
+    string? Email,
     string? Role);

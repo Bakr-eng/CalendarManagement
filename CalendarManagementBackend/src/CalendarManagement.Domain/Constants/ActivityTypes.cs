@@ -1,4 +1,4 @@
-﻿namespace CalendarManagement.Domain.Constants;
+namespace CalendarManagement.Domain.Constants;
 
 // Tillåtna aktivitetstyper. Samma idé som Roles.cs: konstanter i stället för
 // strängar utspridda i koden, så att man aldrig stavar fel.

@@ -1,7 +1,7 @@
-﻿using CalendarManagement.Application.DTOs;
+using System.Security.Claims;
+using CalendarManagement.Application.DTOs;
 using CalendarManagement.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
-using System.Security.Claims;
 
 namespace CalendarManagement.API.Endpoints;
 
@@ -68,7 +68,7 @@ public static class AuthEndpoints
 
         return app;
     }
-    
+
     private static async Task<CurrentUserDto> ToDtoAsync(AppUser user, UserManager<AppUser> userManager)
     {
         var roles = await userManager.GetRolesAsync(user);

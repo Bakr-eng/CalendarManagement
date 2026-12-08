@@ -1,4 +1,4 @@
-﻿
+
 using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Exceptions;
 using CalendarManagement.Application.Interfaces;

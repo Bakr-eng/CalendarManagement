@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Domain.Constants;
+using CalendarManagement.Domain.Constants;
 
 namespace CalendarManagement.API;
 

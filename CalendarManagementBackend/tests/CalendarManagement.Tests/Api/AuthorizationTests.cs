@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using CalendarManagement.Domain.Constants;
 using Microsoft.AspNetCore.Mvc.Testing;
 

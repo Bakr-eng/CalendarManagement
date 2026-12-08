@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 
 namespace CalendarManagement.Application.Validation;
 
@@ -59,5 +59,5 @@ public static class IdentityNumberValidator
         return cleaned.Length > 0 && cleaned.All(char.IsAsciiDigit) ? cleaned : null;
     }
 
-   
+
 }

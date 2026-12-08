@@ -1,4 +1,4 @@
-﻿namespace CalendarManagement.Application.Interfaces;
+namespace CalendarManagement.Application.Interfaces;
 
 public interface IAccountService
 {
