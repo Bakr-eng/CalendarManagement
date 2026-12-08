@@ -1,4 +1,5 @@
 using CalendarManagement.Application.DTOs;
+using CalendarManagement.Application.Exceptions;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Application.Services;
 using CalendarManagement.Domain.Entities;
@@ -118,20 +119,23 @@ public class InformationFieldServiceTests
             Times.Never);
     }
     [Fact]
-    public async Task SaveFieldAsync_UnknownField_ThrowsArgumentException()
+    public async Task SaveFieldAsync_UnknownField_ThrowsValidationException()
     {
         // Arrange
         var request = new SaveInformationFieldRequest(
             "Testvärde",
             false);
 
-        // Act + Assert
-        await Assert.ThrowsAsync<ArgumentException>(
+        // Act
+        var exception = await Assert.ThrowsAsync<RequestValidationException>(
             () => _service.SaveFieldAsync(
                 1,
                 "Hotell",
                 "unknownField",
                 request));
+
+        // Assert – felet gäller fältet, och inget sparades
+        Assert.True(exception.Errors.ContainsKey("fieldKey"));
 
         _repositoryMock.Verify(
             r => r.AddAsync(
