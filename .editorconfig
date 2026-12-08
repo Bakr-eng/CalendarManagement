@@ -1,0 +1,37 @@
+# Gemensam kodstil för hela repot. Visual Studio, Rider och VS Code läser filen
+# automatiskt. "dotnet format" använder den för att rätta koden.
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{json,ts,tsx,js,css,yml,yaml,md}]
+indent_size = 2
+
+[*.cs]
+indent_size = 4
+
+# namespace X;  (filscopade namespaces, inte namespace X { ... })
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0161.severity = warning
+
+# Primary constructors: class X(IRepo repo) i stället för klassisk konstruktor
+csharp_style_prefer_primary_constructors = true:suggestion
+dotnet_diagnostic.IDE0290.severity = suggestion
+
+# Oanvända using-rader
+dotnet_diagnostic.IDE0005.severity = warning
+
+# using System... först, sedan resten i bokstavsordning
+dotnet_sort_system_directives_first = true
+
+# Måsvingar även för en rad efter if/for
+csharp_prefer_braces = true:suggestion
+
+# Genererad kod (migrationer) – rör inte
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
