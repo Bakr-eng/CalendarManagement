@@ -9,7 +9,8 @@ public static class SavedInformationEndpoints
         this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/saved-information")
-            .WithTags("Saved Information");
+            .WithTags("Saved Information")
+            .RequireAuthorization(Policies.Staff);
 
         // GET /api/saved-information?section=Hotell&query=Grand
         group.MapGet("/", async (

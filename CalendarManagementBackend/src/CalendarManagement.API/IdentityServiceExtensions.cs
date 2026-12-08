@@ -1,4 +1,5 @@
-﻿using CalendarManagement.Infrastructure.Data;
+﻿using CalendarManagement.Domain.Constants;
+using CalendarManagement.Infrastructure.Data;
 using CalendarManagement.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -25,10 +26,10 @@ public static class IdentityServiceExtensions
 
                 options.User.RequireUniqueEmail = true;
             })
-            .AddRoles<IdentityRole>()                      
-            .AddEntityFrameworkStores<CalendarDbContext>() 
-            .AddSignInManager()                            
-            .AddDefaultTokenProviders();                   
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<CalendarDbContext>()
+            .AddSignInManager()
+            .AddDefaultTokenProviders();
 
         services
             .AddAuthentication(IdentityConstants.ApplicationScheme)
@@ -54,14 +55,18 @@ public static class IdentityServiceExtensions
             };
         });
 
-        // Alla endpoints kräver inloggning, om inget annat sägs
         services.AddAuthorization(options =>
         {
+            // Alla endpoints kräver inloggning, om inget annat sägs
             options.FallbackPolicy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
                 .Build();
+
+            // Namngivna regler – används med .RequireAuthorization(Policies.X)
+            options.AddPolicy(Policies.Staff, policy => policy.RequireRole(Policies.StaffRoles));
+            options.AddPolicy(Policies.AdminOnly, policy => policy.RequireRole(Roles.Admin));
         });
 
         return services;
     }
-}
+} 

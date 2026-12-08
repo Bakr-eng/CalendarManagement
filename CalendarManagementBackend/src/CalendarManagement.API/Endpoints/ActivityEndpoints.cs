@@ -9,7 +9,8 @@ public static class ActivityEndpoints
         this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/activities")
-            .WithTags("Activities");
+            .WithTags("Activities")
+            .RequireAuthorization(Policies.Staff);
 
         group.MapGet("/", async (
             [AsParameters] ActivityFilter filter,

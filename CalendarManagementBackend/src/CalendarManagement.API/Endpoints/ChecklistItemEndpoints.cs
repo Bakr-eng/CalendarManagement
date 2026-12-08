@@ -10,7 +10,8 @@ public static class ChecklistItemEndpoints
         this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/checklists")
-            .WithTags("Checklist");
+            .WithTags("Checklist")
+            .RequireAuthorization(Policies.Staff);
 
         group.MapGet(
             "/activity/{activityId:int}",

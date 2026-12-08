@@ -1,4 +1,5 @@
-﻿using CalendarManagement.Application.DTOs;
+﻿using System.Security.Claims;
+using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Domain.Constants;
 
@@ -8,14 +9,21 @@ namespace CalendarManagement.API.Endpoints
     {
         public static void MapCustomerEndpoints(this IEndpointRouteBuilder app)
         {
-            var group = app.MapGroup("/api/customers").WithTags("Customers");
+            // Läsa: Admin och Employee. Ändra: bara Admin.
+            var group = app.MapGroup("/api/customers")
+                .WithTags("Customers")
+                .RequireAuthorization(Policies.Staff);
 
+            // Listan – personnummer alltid maskerat
             group.MapGet("/", async (ICustomerService service, CancellationToken ct) =>
                 Results.Ok(await service.GetAllAsync(ct)));
 
-            group.MapGet("/{id:int}", async (int id, ICustomerService service, CancellationToken ct) =>
+            // Detaljer – hela personnumret bara för Admin (GDPR: bara den som behöver det)
+            group.MapGet("/{id:int}", async (
+                int id, ClaimsPrincipal user, ICustomerService service, CancellationToken ct) =>
             {
-                var customer = await service.GetByIdAsync(id, ct);
+                var showFullIdentityNumber = user.IsInRole(Roles.Admin);
+                var customer = await service.GetByIdAsync(id, showFullIdentityNumber, ct);
                 return customer is null ? Results.NotFound() : Results.Ok(customer);
             }).WithName("GetCustomerById");
 
@@ -23,19 +31,19 @@ namespace CalendarManagement.API.Endpoints
             {
                 var created = await service.CreateAsync(request, ct);
                 return Results.CreatedAtRoute("GetCustomerById", new { id = created.Id }, created);
-            }).RequireAuthorization(policy => policy.RequireRole(Roles.Admin)); // Endast Admin kan skapa kunder
+            }).RequireAuthorization(Policies.AdminOnly);
 
             group.MapPut("/{id:int}", async (int id, UpdateCustomerRequest request, ICustomerService service, CancellationToken ct) =>
             {
                 var updated = await service.UpdateAsync(id, request, ct);
                 return updated is null ? Results.NotFound() : Results.Ok(updated);
-            }).RequireAuthorization(policy => policy.RequireRole(Roles.Admin)); // Endast Admin kan uppdatera kunder
+            }).RequireAuthorization(Policies.AdminOnly);
 
             group.MapDelete("/{id:int}", async (int id, ICustomerService service, CancellationToken ct) =>
             {
                 var deleted = await service.DeleteAsync(id, ct);
                 return deleted ? Results.NoContent() : Results.NotFound();
-            }).RequireAuthorization(policy => policy.RequireRole(Roles.Admin)); // Endast Admin kan ta bort kunder
+            }).RequireAuthorization(Policies.AdminOnly);
         }
     }
 }

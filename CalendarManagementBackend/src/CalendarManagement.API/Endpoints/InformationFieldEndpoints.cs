@@ -10,7 +10,8 @@ public static class InformationFieldEndpoints
     {
         var group = app.MapGroup(
             "/api/activities/{activityId:int}/information-fields")
-            .WithTags("Information Fields");
+            .WithTags("Information Fields")
+            .RequireAuthorization(Policies.Staff);
 
         group.MapGet("/{section}", async (
             int activityId,
