@@ -1,4 +1,6 @@
 import { useState, type SubmitEvent } from "react";
+import { PersonSelect } from "../../persons/components/PersonSelect";
+
 import {
   customerTypeLabels,
   identityNumberLabels,
@@ -37,6 +39,7 @@ export function CustomerForm({ onSubmit, initialCustomer, onCancel }: CustomerFo
   const [contactPerson, setContactPerson] = useState(initialCustomer?.contactPerson ?? "");
   const [email, setEmail] = useState(initialCustomer?.email ?? "");
   const [phone, setPhone] = useState(initialCustomer?.phone ?? "");
+  const [customerPersonId, setCustomerPersonId] = useState(initialCustomer?.appUserId ?? null);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -73,6 +76,7 @@ export function CustomerForm({ onSubmit, initialCustomer, onCancel }: CustomerFo
         contactPerson: contactPerson || undefined,
         email: email || undefined,
         phone: phone || undefined,
+        appUserId: customerPersonId || undefined,
       });
 
       // Töm bara fälten när man skapar en ny kund.
@@ -142,6 +146,18 @@ export function CustomerForm({ onSubmit, initialCustomer, onCancel }: CustomerFo
           onChange={(e) => setContactPerson(e.target.value)}
         />
       </div>
+
+      <div className="form-field">
+  <label htmlFor="customer-account">
+    Kundkonto
+  </label>
+
+  <PersonSelect
+    id="customer-account"
+    value={customerPersonId}
+    onChange={setCustomerPersonId}
+  />
+</div>
 
       <div className="form-field">
         <label htmlFor="customer-email">E-post</label>

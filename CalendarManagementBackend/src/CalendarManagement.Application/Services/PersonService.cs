@@ -143,6 +143,6 @@ public class PersonService(IPersonRepository repository, IAccountService account
             staffAccounts.TryGetValue(person.AppUserId, out account);
         }
 
-        return new PersonDto(person.Id, person.Name, person.IsStaff, account?.Email, account?.Role);
+        return new PersonDto(person.Id, person.Name, person.IsStaff, account?.Email, account?.Role, person.AppUserId);
     }
 }

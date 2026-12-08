@@ -33,6 +33,7 @@ export interface CreateCustomerRequest {
   phone?: string;
   customerType: CustomerType;
   identityNumber?: string;
+  appUserId?: string;
 }
 
 // Samma fält som när man skapar en kund

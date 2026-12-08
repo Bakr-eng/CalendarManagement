@@ -17,6 +17,7 @@ export interface Person {
   isStaff: boolean;        
   email: string | null;    // bara personal
   role: StaffRole | null;  // bara personal
+  appUserId: string | null; // bara personal
 }
 
 export interface CreatePersonRequest {
