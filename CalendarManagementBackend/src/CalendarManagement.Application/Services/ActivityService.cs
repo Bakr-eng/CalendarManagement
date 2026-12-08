@@ -1,6 +1,7 @@
 ﻿using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Exceptions;
 using CalendarManagement.Application.Interfaces;
+using CalendarManagement.Domain.Constants;
 using CalendarManagement.Domain.Entities;
 
 namespace CalendarManagement.Application.Services;
@@ -11,17 +12,6 @@ public class ActivityService(
     ICustomerRepository customerRepository,
     ILocationRepository locationRepository) : IActivityService
 {
-    private static readonly string[] AllowedTypes =
-    [
-        "Gig",
-        "Private",
-        "Rehearsal",
-        "Vacation",
-        "Travel Day",
-        "Pre-production",
-        "Individual Work"
-    ];
-
     public async Task<List<ActivityDto>> GetAllAsync(ActivityFilter filter, CancellationToken ct = default)
     {
         var activities = await repository.GetAllAsync(filter, ct);
@@ -43,7 +33,8 @@ public class ActivityService(
             errors["date"] = ["Datum måste anges."];
         }
 
-        var activityType = AllowedTypes.FirstOrDefault(
+        // Tillåtna typer finns i Domain/Constants/ActivityTypes.cs
+        var activityType = ActivityTypes.All.FirstOrDefault(
             type => string.Equals(type, request.Type?.Trim(), StringComparison.OrdinalIgnoreCase));
 
         if (activityType is null)
