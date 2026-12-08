@@ -153,4 +153,14 @@ public class CustomerService(ICustomerRepository repository) : ICustomerService
 
         return new(c.Id, c.Name, c.ContactPerson, c.Email, c.Phone, c.CustomerType, identityNumber, c.AppUserId);
     }
+    public async Task<CustomerDto?> GetByAppUserIdAsync(
+    string appUserId,
+    CancellationToken ct = default)
+{
+    var customer = await repository.GetByAppUserIdAsync(appUserId, ct);
+
+    return customer is null
+        ? null
+        : ToDto(customer);
+}
 }
