@@ -98,6 +98,7 @@ export function PersonForm({ onSubmit, onCancel }: PersonFormProps) {
             >
               <option value="Employee">{roleLabels.Employee}</option>
               <option value="Admin">{roleLabels.Admin}</option>
+              <option value="Customer">{roleLabels.Customer}</option>
             </select>
           </div>
 
