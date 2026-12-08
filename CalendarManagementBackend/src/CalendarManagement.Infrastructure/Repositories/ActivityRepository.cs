@@ -3,10 +3,12 @@ using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Domain.Entities;
 using CalendarManagement.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace CalendarManagement.Infrastructure.Repositories;
 
-public class ActivityRepository(CalendarDbContext db) : IActivityRepository
+public class ActivityRepository(CalendarDbContext db, IAttachmentStorage storage, ILogger<ActivityRepository> logger)
+    : IActivityRepository
 {
     public async Task<List<Activity>> GetAllAsync(ActivityFilter filter, CancellationToken ct = default)
     {
@@ -72,4 +74,82 @@ public class ActivityRepository(CalendarDbContext db) : IActivityRepository
         await db.SaveChangesAsync(ct);
         return activity;
     }
+    public async Task<bool> UpdateAsync(
+    Activity activity,
+    CancellationToken ct = default)
+    {
+        var existing = await db.Activities.FindAsync(
+            [activity.Id], ct);
+
+        if (existing is null)
+            return false;
+
+        existing.Date = activity.Date;
+        existing.Type = activity.Type;
+        existing.ResponsiblePersonId = activity.ResponsiblePersonId;
+        existing.CustomerId = activity.CustomerId;
+        existing.LocationId = activity.LocationId;
+
+        await db.SaveChangesAsync(ct);
+
+        return true;
+    }
+    public async Task<bool> DeleteAsync(
+        int id,
+        CancellationToken ct = default)
+    {
+        var activity = await db.Activities.FindAsync([id], ct);
+
+        if (activity is null)
+            return false;
+
+        // Hämta data som tillhör aktiviteten
+        var checklistItems = await db.ChecklistItems
+            .Where(c => c.ActivityId == id)
+            .ToListAsync(ct);
+
+        var informationFields = await db.ActivityInformationFields
+            .Where(f => f.ActivityId == id)
+            .ToListAsync(ct);
+
+        var attachments = await db.ActivityAttachments
+            .Where(a => a.ActivityId == id)
+            .ToListAsync(ct);
+
+        var customerSubmissions = await db.CustomerSubmissions
+            .Where(s => s.ActivityId == id)
+            .ToListAsync(ct);
+
+        // Ta bort kopplade databasposter först
+        db.ChecklistItems.RemoveRange(checklistItems);
+        db.ActivityInformationFields.RemoveRange(informationFields);
+        db.ActivityAttachments.RemoveRange(attachments);
+        db.CustomerSubmissions.RemoveRange(customerSubmissions);
+
+        // Ta bort aktiviteten sist
+        db.Activities.Remove(activity);
+
+        await db.SaveChangesAsync(ct);
+
+        foreach (var attachment in attachments)
+        {
+            try
+            {
+                await storage.DeleteAsync(
+                    attachment.StoredFileName,
+                    CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Kunde inte radera bilaga {AttachmentId} från disk.",
+                    attachment.Id);
+            }
+        }
+
+
+        return true;
+    }
+
 }

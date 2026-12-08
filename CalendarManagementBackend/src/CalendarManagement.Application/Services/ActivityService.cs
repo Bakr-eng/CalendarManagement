@@ -81,6 +81,97 @@ public class ActivityService(
         return ToDto(saved ?? activity);
     }
 
+    public async Task<ActivityDto?> UpdateAsync(
+        int id,
+        CreateActivityRequest request,
+        CancellationToken ct = default)
+    {
+        // Kontrollera att aktiviteten finns
+        var existing = await repository.GetByIdAsync(id, ct);
+
+        if (existing is null)
+            return null;
+
+        var errors = new Dictionary<string, string[]>();
+
+        // Validera datum
+        if (!request.Date.HasValue)
+        {
+            errors["date"] = ["Datum måste anges."];
+        }
+
+        // Validera aktivitetstyp
+        var activityType = ActivityTypes.All.FirstOrDefault(
+            type => string.Equals(
+                type,
+                request.Type?.Trim(),
+                StringComparison.OrdinalIgnoreCase));
+
+        if (activityType is null)
+        {
+            errors["type"] = ["Ogiltig aktivitetstyp."];
+        }
+
+        // Validera ansvarig person
+        if (request.ResponsiblePersonId.HasValue &&
+            await personRepository.GetByIdAsync(
+                request.ResponsiblePersonId.Value, ct) is null)
+        {
+            errors["responsiblePersonId"] =
+                ["Den valda personen finns inte."];
+        }
+
+        // Validera kund
+        if (request.CustomerId.HasValue &&
+            await customerRepository.GetByIdAsync(
+                request.CustomerId.Value, ct) is null)
+        {
+            errors["customerId"] =
+                ["Den valda kunden finns inte."];
+        }
+
+        // Validera plats
+        if (request.LocationId.HasValue &&
+            await locationRepository.GetByIdAsync(
+                request.LocationId.Value, ct) is null)
+        {
+            errors["locationId"] =
+                ["Den valda platsen finns inte."];
+        }
+
+        if (errors.Count > 0)
+        {
+            throw new RequestValidationException(errors);
+        }
+
+        // Skapa uppdaterade värden
+        var activity = new Activity
+        {
+            Id = id,
+            Date = request.Date!.Value,
+            Type = activityType!,
+            ResponsiblePersonId = request.ResponsiblePersonId,
+            CustomerId = request.CustomerId,
+            LocationId = request.LocationId
+        };
+
+        // Spara ändringarna
+        var updated = await repository.UpdateAsync(activity, ct);
+
+        if (!updated)
+            return null;
+
+        // Hämta aktiviteten med tillhörande namn
+        var saved = await repository.GetByIdAsync(id, ct);
+
+        return saved is null ? null : ToDto(saved);
+    }
+    public async Task<bool> DeleteAsync(
+    int id,
+    CancellationToken ct = default)
+    {
+        return await repository.DeleteAsync(id, ct);
+    }
     private static ActivityDto ToDto(Activity activity) // Konverterar en Activity entity till en ActivityDto
     {
         return new ActivityDto

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import ActivityAttachments from "../features/activities/components/ActivityAttachments";
 import ActivityDetailsLayout from "../features/activities/components/ActivityDetailsLayout";
 import "../features/activities/components/ActivityOverview.css";
@@ -8,25 +8,19 @@ import {
   type Section,
 } from "../features/activities/activitySections";
 import CustomerSubmissions from "../features/activities/components/CustomerSubmissions";
+import type { Activity } from "../features/activities/services/activityService";
+import CreateActivityForm from "../features/activities/components/CreateActivityForm";
+import { deleteActivity } from "../features/activities/services/activityService";
 
-type Activity = {
-  id: number;
-  date: string;
-  type: string;
-
-  responsiblePersonId: number | null;
-  responsiblePersonName: string | null;
-
-  customerName: string | null;
-
-  locationName: string | null;
-  locationCity: string | null;
-};
 
 function ActivityDetailsPage() {
   const { id } = useParams();
   const [activity, setActivity] = useState<Activity | null>(null);
   const [activeSection, setActiveSection] = useState<Section>("overview");
+  const [isEditing, setIsEditing] = useState(false);
+  const navigate = useNavigate();
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const handleExportPdf = async () => {
   try {
     const response = await fetch(`/api/activities/${id}/pdf`);
@@ -52,6 +46,47 @@ function ActivityDetailsPage() {
     console.error("PDF export failed:", error);
   }
 };
+async function handleActivityUpdated() {
+  try {
+    const response = await fetch(`/api/activities/${id}`);
+
+    if (!response.ok) {
+      throw new Error("Kunde inte hämta aktiviteten.");
+    }
+
+    const updatedActivity: Activity = await response.json();
+
+    setActivity(updatedActivity);
+    setIsEditing(false);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+async function handleDeleteActivity() {
+  if (!activity || isDeleting) return;
+
+  const confirmed = window.confirm(
+    `Vill du verkligen ta bort aktivitet #${activity.id}?\n\n` +
+    "Bilagor, checklistor och informationsfält kommer också att tas bort. " +
+    "Detta kan inte ångras."
+  );
+
+  if (!confirmed) return;
+
+  setIsDeleting(true);
+  setDeleteError("");
+
+  try {
+    await deleteActivity(activity.id);
+    navigate("/calendar", { replace: true });
+  } catch (error) {
+    console.error(error);
+    setDeleteError("Kunde inte ta bort aktiviteten.");
+  } finally {
+    setIsDeleting(false);
+  }
+}
 
   useEffect(() => {
     fetch(`/api/activities/${id}`)
@@ -79,6 +114,7 @@ function ActivityDetailsPage() {
   }
 
   return (
+    <>
     <ActivityDetailsLayout
       activeSection={activeSection}
       onSectionChange={setActiveSection}
@@ -89,7 +125,16 @@ function ActivityDetailsPage() {
 
       <div className="activity-summary-card">
         <div className="activity-summary-header">
-          <h2>Aktivitet #{activity.id}</h2>
+        <h2>Aktivitet #{activity.id}</h2>
+
+        <div className="activity-summary-actions">
+          <button
+            type="button"
+            className="activity-summary-edit"
+            onClick={() => setIsEditing(true)}
+          >
+            Redigera
+          </button>
 
           <button
             type="button"
@@ -98,7 +143,22 @@ function ActivityDetailsPage() {
           >
             Exportera PDF
           </button>
+
+          <button
+            type="button"
+            className="activity-summary-delete"
+            onClick={handleDeleteActivity}
+            disabled={isDeleting}
+          >
+            {isDeleting ? "Tar bort..." : "Ta bort"}
+          </button>
         </div>
+          {deleteError && (
+    <p role="alert" className="activity-delete-error">
+      {deleteError}
+    </p>
+  )}
+      </div>
 
 
             <div className="activity-summary-details">
@@ -130,7 +190,25 @@ function ActivityDetailsPage() {
       {/* --------------- Kundinskickningar i sidomenyn ---------------- */}
       {activeSection === "customer-submissions" && <CustomerSubmissions />}
     </ActivityDetailsLayout>
-  );
+
+    {isEditing && (
+      <div className="activity-edit-overlay">
+        <div
+          className="activity-edit-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Redigera aktivitet"
+        >
+          <CreateActivityForm
+            initialActivity={activity}
+            onCreated={handleActivityUpdated}
+            onCancel={() => setIsEditing(false)}
+          />
+        </div>
+      </div>
+    )}
+  </>
+);
 }
 
 export default ActivityDetailsPage;
