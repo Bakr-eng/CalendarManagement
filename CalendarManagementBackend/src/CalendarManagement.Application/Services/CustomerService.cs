@@ -17,12 +17,16 @@ namespace CalendarManagement.Application.Services
             return customers.Select(c => ToDto(c, maskIdentityNumber: true)).ToList();
         }
 
-        public async Task<CustomerDto?> GetByIdAsync(int id, CancellationToken ct = default)
+        // showFullIdentityNumber: true bara för Admin (bestäms i endpointen).
+        // Alla andra ser personnumret maskerat, precis som i listan.
+        public async Task<CustomerDto?> GetByIdAsync(
+            int id, bool showFullIdentityNumber, CancellationToken ct = default)
         {
             var customer = await repository.GetByIdAsync(id, ct);
 
-            // I detaljerna visas hela numret
-            return customer is null ? null : ToDto(customer);
+            return customer is null
+                ? null
+                : ToDto(customer, maskIdentityNumber: !showFullIdentityNumber);
         }
 
         public async Task<CustomerDto> CreateAsync(CreateCustomerRequest request, CancellationToken ct = default)

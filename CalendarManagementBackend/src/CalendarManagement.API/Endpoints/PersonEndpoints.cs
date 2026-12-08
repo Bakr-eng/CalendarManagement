@@ -1,6 +1,5 @@
 ﻿using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
-using CalendarManagement.Domain.Constants;
 
 namespace CalendarManagement.API.Endpoints;
 
@@ -8,8 +7,10 @@ public static class PersonEndpoints
 {
     public static IEndpointRouteBuilder MapPersonEndpoints(this IEndpointRouteBuilder app)
     {
+        // Läsa: Admin och Employee. Skapa och återställa lösenord: bara Admin.
         var group = app.MapGroup("/api/persons")
-            .WithTags("Persons");
+            .WithTags("Persons")
+            .RequireAuthorization(Policies.Staff);
 
         // GET /api/persons – alla inloggade (används t.ex. i rullistan "Ansvarig person")
         group.MapGet("/", async (IPersonService service, CancellationToken ct) =>
@@ -29,7 +30,7 @@ public static class PersonEndpoints
             var created = await service.CreateAsync(request, ct);
             return Results.CreatedAtRoute("GetPersonById", new { id = created.Id }, created);
         })
-        .RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
+        .RequireAuthorization(Policies.AdminOnly);
 
         // POST /api/persons/5/reset-password – bara Admin
         // Svarar med det nya tillfälliga lösenordet EN gång.
@@ -43,7 +44,7 @@ public static class PersonEndpoints
 
             return result is null ? Results.NotFound() : Results.Ok(result);
         })
-        .RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
+        .RequireAuthorization(Policies.AdminOnly);
 
         return app;
     }

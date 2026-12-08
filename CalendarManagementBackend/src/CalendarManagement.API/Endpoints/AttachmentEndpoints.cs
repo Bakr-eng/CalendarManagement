@@ -10,7 +10,8 @@ namespace CalendarManagement.API.Endpoints
         {
             var group = app.MapGroup(
                 "/api/activities/{activityId:int}/attachments")
-                .WithTags("Attachments");
+                .WithTags("Attachments")
+                .RequireAuthorization(Policies.Staff);
 
             group.MapGet("/", async (
                 int activityId,
@@ -93,7 +94,7 @@ namespace CalendarManagement.API.Endpoints
                 return deleted
                     ? Results.NoContent()
                     : Results.NotFound();
-            });
+            }).RequireAuthorization(Policies.AdminOnly);
 
             group.MapGet("/{attachmentId:int}/preview", async (
                 int activityId,
