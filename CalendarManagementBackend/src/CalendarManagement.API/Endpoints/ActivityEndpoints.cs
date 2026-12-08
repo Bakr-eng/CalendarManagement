@@ -135,7 +135,7 @@ public static class ActivityEndpoints
                 ? Results.NoContent()
                 : Results.NotFound();
         })
-        .RequireAuthorization();
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
 
 
         return app;
