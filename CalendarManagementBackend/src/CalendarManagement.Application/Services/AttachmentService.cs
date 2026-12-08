@@ -138,10 +138,21 @@ public class AttachmentService(
             return null;
         }
 
-        return new AttachmentDownload(
-            storage.OpenRead(attachment.StoredFileName),
-            attachment.FileName,
-            attachment.ContentType);
+        try
+        {
+            return new AttachmentDownload(
+                storage.OpenRead(attachment.StoredFileName),
+                attachment.FileName,
+                attachment.ContentType);
+        }
+        catch (FileNotFoundException)
+        {
+            return null;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return null;
+        }
     }
     public async Task<bool> DeleteAsync(
         int activityId,

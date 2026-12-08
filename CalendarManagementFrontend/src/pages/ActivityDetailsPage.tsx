@@ -6,6 +6,7 @@ import "../features/activities/components/ActivityOverview.css";
 import {
   type Section,
 } from "../features/activities/activitySections";
+import CustomerSubmissions from "../features/activities/components/CustomerSubmissions";
 
 type Activity = {
   id: number;
@@ -125,6 +126,8 @@ function ActivityDetailsPage() {
       )}
       {/* --------------- Bilagor i sidomenyn ---------------- */}
       {activeSection === "attachments" && <ActivityAttachments />}
+      {/* --------------- Kundinskickningar i sidomenyn ---------------- */}
+      {activeSection === "customer-submissions" && <CustomerSubmissions />}
     </ActivityDetailsLayout>
   );
 }

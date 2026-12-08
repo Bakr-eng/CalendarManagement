@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\CalendarManagement.API\CalendarManagement.API.csproj" />
     <ProjectReference Include="..\..\src\CalendarManagement.Application\CalendarManagement.Application.csproj" />
+	  <ProjectReference Include="..\..\src\CalendarManagement.Infrastructure\CalendarManagement.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

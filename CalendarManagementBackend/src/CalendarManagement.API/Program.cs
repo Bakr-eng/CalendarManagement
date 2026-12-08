@@ -7,8 +7,8 @@ using CalendarManagement.Infrastructure.Data;
 using CalendarManagement.Infrastructure.Identity;
 using CalendarManagement.Infrastructure.Repositories;
 using CalendarManagement.Infrastructure.Storage;
+using CalendarManagement.Infrastructure.Pdf;
 using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using QuestPDF.Infrastructure;
@@ -68,6 +68,9 @@ builder.Services.AddScoped<IInformationFieldService, InformationFieldService>();
 // Saved Information
 builder.Services.AddScoped<ISavedInformationRepository, SavedInformationRepository>();
 builder.Services.AddScoped<ISavedInformationService, SavedInformationService>();
+// Customer Submissions
+builder.Services.AddScoped<ICustomerSubmissionRepository, CustomerSubmissionRepository>();
+builder.Services.AddScoped<ICustomerSubmissionService, CustomerSubmissionService>();
 
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
@@ -79,18 +82,6 @@ builder.Services.AddCors(options =>
         policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod());
-});
-
-const long maxUploadRequestSize = 110L * 1024 * 1024;
-
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.Limits.MaxRequestBodySize = maxUploadRequestSize;
-});
-
-builder.Services.Configure<FormOptions>(options =>
-{
-    options.MultipartBodyLengthLimit = maxUploadRequestSize;
 });
 
 builder.Services.AddAntiforgery(options =>
@@ -144,6 +135,7 @@ app.MapInformationFieldEndpoints();
 app.MapAttachmentEndpoints();
 app.MapAuthEndpoints();
 app.MapSavedInformationEndpoints();
+app.MapCustomerSubmissionEndpoints();
 
 
 // ---------- Start ----------

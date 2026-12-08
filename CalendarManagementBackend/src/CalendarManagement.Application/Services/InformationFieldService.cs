@@ -15,18 +15,18 @@ public class InformationFieldService(
     private static readonly Dictionary<string, (string Key, string Label)[]>
         Definitions = new(StringComparer.OrdinalIgnoreCase)
         {
-            ["Hotell"] =
-            [
-                ("hotelName", "Hotellnamn"),
-                ("hotelAddress", "Adress"),
-                ("checkInTime", "Incheckningstid")
-            ],
-
             ["Dagschema"] =
             [
                 ("startTime", "Starttid"),
                 ("endTime", "Sluttid"),
                 ("scheduleNotes", "Beskrivning")
+            ],
+
+            ["Hotell"] =
+            [
+                ("hotelName", "Hotellnamn"),
+                ("hotelAddress", "Adress"),
+                ("checkInTime", "Incheckningstid")
             ],
 
             ["Resa"] =
@@ -121,7 +121,35 @@ public class InformationFieldService(
                 values),
             ct);
     }
+    public async Task<List<ActivityPdfSectionDto>> GetAllSectionsAsync(
+        int activityId,
+        CancellationToken ct = default)
+    {
+        var savedFields = await repository.GetByActivityAsync(
+            activityId, ct);
 
+        return Definitions.Select(section =>
+        {
+            var fields = section.Value.Select(definition =>
+            {
+                var savedField = savedFields.FirstOrDefault(f =>
+                    string.Equals(
+                        f.Section,
+                        section.Key,
+                        StringComparison.OrdinalIgnoreCase) &&
+                    f.FieldKey == definition.Key);
+
+                return ToDto(
+                    definition.Key,
+                    definition.Label,
+                    savedField);
+            }).ToList();
+
+            return new ActivityPdfSectionDto(
+                section.Key,
+                fields);
+        }).ToList();
+    }
     public async Task<List<InformationFieldDto>?> GetSectionAsync(
         int activityId,
         string section,

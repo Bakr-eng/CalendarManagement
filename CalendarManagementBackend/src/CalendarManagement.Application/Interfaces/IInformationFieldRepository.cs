@@ -8,6 +8,9 @@ public interface IInformationFieldRepository
         int activityId,
         string section,
         CancellationToken ct = default);
+    Task<List<ActivityInformationField>> GetByActivityAsync(
+    int activityId,
+    CancellationToken ct = default);
 
     Task<ActivityInformationField?> GetByKeyAsync(
         int activityId,

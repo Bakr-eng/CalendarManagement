@@ -43,4 +43,13 @@ public class InformationFieldRepository(CalendarDbContext db)
     {
         await db.SaveChangesAsync(ct);
     }
+    public async Task<List<ActivityInformationField>> GetByActivityAsync(
+    int activityId,
+    CancellationToken ct = default)
+    {
+        return await db.Set<ActivityInformationField>()
+            .AsNoTracking()
+            .Where(field => field.ActivityId == activityId)
+            .ToListAsync(ct);
+    }
 }
