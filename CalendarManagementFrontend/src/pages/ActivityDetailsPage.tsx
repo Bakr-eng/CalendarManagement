@@ -11,6 +11,7 @@ import CustomerSubmissions from "../features/activities/components/CustomerSubmi
 import type { Activity } from "../features/activities/services/activityService";
 import CreateActivityForm from "../features/activities/components/CreateActivityForm";
 import { deleteActivity } from "../features/activities/services/activityService";
+import { useAuth } from "../features/auth/authContext";
 
 
 function ActivityDetailsPage() {
@@ -21,6 +22,7 @@ function ActivityDetailsPage() {
   const navigate = useNavigate();
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const { isAdmin } = useAuth();
   const handleExportPdf = async () => {
   try {
     const response = await fetch(`/api/activities/${id}/pdf`);
@@ -144,14 +146,16 @@ async function handleDeleteActivity() {
             Exportera PDF
           </button>
 
-          <button
-            type="button"
-            className="activity-summary-delete"
-            onClick={handleDeleteActivity}
-            disabled={isDeleting}
-          >
-            {isDeleting ? "Tar bort..." : "Ta bort"}
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              className="activity-summary-delete"
+              onClick={handleDeleteActivity}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Tar bort..." : "Ta bort"}
+            </button>
+          )}
         </div>
           {deleteError && (
     <p role="alert" className="activity-delete-error">

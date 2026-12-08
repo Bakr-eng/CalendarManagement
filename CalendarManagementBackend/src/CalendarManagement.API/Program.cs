@@ -10,6 +10,7 @@ using CalendarManagement.Infrastructure.Pdf;
 using CalendarManagement.Infrastructure.Repositories;
 using CalendarManagement.Infrastructure.Storage;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Infrastructure;
 
@@ -92,6 +93,39 @@ builder.Services.AddAntiforgery(options =>
 builder.Services.AddIdentityAuth();
 
 var app = builder.Build();
+
+
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<AppUser>>();
+
+    const string email = "testkund@example.test";
+    var password = app.Configuration["DevTestAccount:Password"];
+
+    if (!string.IsNullOrWhiteSpace(password) &&
+        await userManager.FindByEmailAsync(email) is null)
+    {
+        var user = new AppUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true
+        };
+
+        var result = await userManager.CreateAsync(user, password);
+
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                string.Join("; ",
+                    result.Errors.Select(e => e.Description)));
+        }
+    }
+}
+
 
 app.UseExceptionHandler();
 
