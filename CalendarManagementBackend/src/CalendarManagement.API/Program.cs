@@ -138,11 +138,17 @@ app.MapCustomerSubmissionEndpoints();
 
 // ---------- Start ----------
 // Skapa roller och första admin om de saknas
-await IdentitySeeder.SeedAsync(
-    app.Services,
-    builder.Configuration["AdminAccount:Email"],
-    builder.Configuration["AdminAccount:Password"],
-    builder.Configuration["AdminAccount:FullName"]);
+// I tester finns ingen databas – hoppa över att skapa roller och admin
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await IdentitySeeder.SeedAsync(
+        app.Services,
+        builder.Configuration["AdminAccount:Email"],
+        builder.Configuration["AdminAccount:Password"],
+        builder.Configuration["AdminAccount:FullName"]);
+}
 
 app.Run();
 
+// Gör Program synlig för testprojektet
+public partial class Program;

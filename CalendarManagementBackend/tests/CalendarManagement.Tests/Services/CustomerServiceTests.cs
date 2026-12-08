@@ -102,7 +102,7 @@ public class CustomerServiceTests
             .ReturnsAsync(customer);
 
         // Act
-        var result = await _service.GetByIdAsync(5);
+        var result = await _service.GetByIdAsync(5, showFullIdentityNumber: true);
 
         // Assert
         Assert.NotNull(result);
@@ -120,7 +120,7 @@ public class CustomerServiceTests
             .ReturnsAsync((Customer?)null);
 
         // Act
-        var result = await _service.GetByIdAsync(999);
+        var result = await _service.GetByIdAsync(999, showFullIdentityNumber: true);
 
         // Assert
         Assert.Null(result);
@@ -143,11 +143,35 @@ public class CustomerServiceTests
             .ReturnsAsync(customer);
 
         // Act
-        var result = await _service.GetByIdAsync(1);
+        var result = await _service.GetByIdAsync(1, showFullIdentityNumber: true);
 
         // Assert – i detaljerna visas hela numret
         Assert.NotNull(result);
         Assert.Equal("19121212-1212", result.IdentityNumber);
+    }
+
+
+    [Fact]
+    public async Task GetByIdAsync_NotAdmin_MasksPersonalNumber()
+    {
+        // Arrange
+        var customer = new Customer
+        {
+            Id = 1,
+            Name = "Tolvan",
+            CustomerType = CustomerType.Private,
+            IdentityNumber = "19121212-1212"
+        };
+        _repositoryMock
+            .Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(customer);
+
+        // Act
+        var result = await _service.GetByIdAsync(1, showFullIdentityNumber: false);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal("19121212-****", result.IdentityNumber);
     }
 
     // ---------- CreateAsync ----------
