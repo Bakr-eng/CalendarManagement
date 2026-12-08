@@ -13,28 +13,21 @@ public static class InformationFieldEndpoints
             .WithTags("Information Fields")
             .RequireAuthorization(Policies.Staff);
 
+        // Ingen try/catch: ogiltig sektion eller fält kastar RequestValidationException
+        // i servicen, och ValidationExceptionHandler svarar 400 automatiskt.
+
         group.MapGet("/{section}", async (
             int activityId,
             string section,
             IInformationFieldService service,
             CancellationToken ct) =>
         {
-            try
-            {
-                var fields = await service.GetSectionAsync(
-                    activityId, section, ct);
+            var fields = await service.GetSectionAsync(
+                activityId, section, ct);
 
-                return fields is null
-                    ? Results.NotFound()
-                    : Results.Ok(fields);
-            }
-            catch (ArgumentException ex)
-            {
-                return Results.BadRequest(new
-                {
-                    message = ex.Message
-                });
-            }
+            return fields is null
+                ? Results.NotFound()
+                : Results.Ok(fields);
         });
 
         group.MapPut("/{section}/{fieldKey}", async (
@@ -45,26 +38,16 @@ public static class InformationFieldEndpoints
             IInformationFieldService service,
             CancellationToken ct) =>
         {
-            try
-            {
-                var result = await service.SaveFieldAsync(
-                    activityId,
-                    section,
-                    fieldKey,
-                    request,
-                    ct);
+            var result = await service.SaveFieldAsync(
+                activityId,
+                section,
+                fieldKey,
+                request,
+                ct);
 
-                return result is null
-                    ? Results.NotFound()
-                    : Results.Ok(result);
-            }
-            catch (ArgumentException ex)
-            {
-                return Results.BadRequest(new
-                {
-                    message = ex.Message
-                });
-            }
+            return result is null
+                ? Results.NotFound()
+                : Results.Ok(result);
         });
 
         return app;

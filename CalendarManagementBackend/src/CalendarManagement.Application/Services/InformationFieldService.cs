@@ -1,4 +1,5 @@
 using CalendarManagement.Application.DTOs;
+using CalendarManagement.Application.Exceptions;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Domain.Entities;
 using Microsoft.Extensions.Logging;
@@ -63,8 +64,18 @@ public class InformationFieldService(
         return Definitions.Keys.FirstOrDefault(
             s => string.Equals(
                 s, section, StringComparison.OrdinalIgnoreCase))
-            ?? throw new ArgumentException("Okänd sektion.");
+            ?? throw ValidationError("section", "Okänd sektion.");
     }
+    // Samma felformat som Customer, Location m.fl.: ValidationExceptionHandler
+    // gör om det till 400 med { "errors": { "section": ["Okänd sektion."] } }
+    private static RequestValidationException ValidationError(string field, string message)
+    {
+        return new RequestValidationException(new Dictionary<string, string[]>
+        {
+            [field] = [message]
+        });
+    }
+
     private static InformationFieldDto ToDto(
         string key,
         string label,
@@ -195,13 +206,12 @@ public class InformationFieldService(
             .ToArray();
 
         if (definition.Length == 0)
-            throw new ArgumentException("Okänt informationsfält.");
+            throw ValidationError("fieldKey", "Okänt informationsfält.");
 
         var value = request.Value?.Trim() ?? "";
 
         if (value.Length > 4000)
-            throw new ArgumentException(
-                "Texten får innehålla högst 4000 tecken.");
+            throw ValidationError("value", "Texten får innehålla högst 4000 tecken.");
 
         var activity = await activityRepository.GetByIdAsync(
             activityId, ct);
