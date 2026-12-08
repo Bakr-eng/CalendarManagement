@@ -1,6 +1,5 @@
-﻿using CalendarManagement.Application.DTOs;
+using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
-using CalendarManagement.Application.Services;
 
 namespace CalendarManagement.API.Endpoints;
 

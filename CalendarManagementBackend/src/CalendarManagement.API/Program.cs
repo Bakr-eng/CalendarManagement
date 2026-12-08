@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using CalendarManagement.API;
 using CalendarManagement.API.Endpoints;
 using CalendarManagement.API.ErrorHandling;
@@ -5,12 +6,11 @@ using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Application.Services;
 using CalendarManagement.Infrastructure.Data;
 using CalendarManagement.Infrastructure.Identity;
+using CalendarManagement.Infrastructure.Pdf;
 using CalendarManagement.Infrastructure.Repositories;
 using CalendarManagement.Infrastructure.Storage;
-using CalendarManagement.Infrastructure.Pdf;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.EntityFrameworkCore;
-using System.Text.Json.Serialization;
 using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Community;

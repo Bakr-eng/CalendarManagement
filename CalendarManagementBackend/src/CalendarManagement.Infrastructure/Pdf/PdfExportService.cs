@@ -1,7 +1,6 @@
 using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
 using QuestPDF.Fluent;
-using QuestPDF.Infrastructure;
 
 namespace CalendarManagement.Infrastructure.Pdf;
 
@@ -138,40 +137,40 @@ public class PdfExportService : IPdfExportService
     List<ActivityDto> activities,
     int year,
     int month)
-{
-    return Document.Create(container =>
     {
-        container.Page(page =>
+        return Document.Create(container =>
         {
-            page.Margin(30);
+            container.Page(page =>
+            {
+                page.Margin(30);
 
-            page.Header()
-                .Text($"Månadsrapport {year}-{month:D2}")
-                .FontSize(24)
-                .SemiBold();
+                page.Header()
+                    .Text($"Månadsrapport {year}-{month:D2}")
+                    .FontSize(24)
+                    .SemiBold();
 
-            page.Content()
-    .Column(column =>
-    {
-        column.Item()
-           .Text("Aktiviteter")
-           .FontSize(16)
-           .Bold();
-
-        column.Item().PaddingTop(10);
-        column.Item()
-            .Text($"Antal aktiviteter: {activities.Count}")
-            .Bold();
-
-        column.Item().PaddingTop(10);
-
-        foreach (var activity in activities)
+                page.Content()
+        .Column(column =>
         {
-            column.Item().Text(
-                $"{activity.Date:yyyy-MM-dd} | {activity.Type} | {activity.ResponsiblePersonName ?? "Ej tilldelad"}");
-        }
-    });
+            column.Item()
+               .Text("Aktiviteter")
+               .FontSize(16)
+               .Bold();
+
+            column.Item().PaddingTop(10);
+            column.Item()
+                .Text($"Antal aktiviteter: {activities.Count}")
+                .Bold();
+
+            column.Item().PaddingTop(10);
+
+            foreach (var activity in activities)
+            {
+                column.Item().Text(
+                    $"{activity.Date:yyyy-MM-dd} | {activity.Type} | {activity.ResponsiblePersonName ?? "Ej tilldelad"}");
+            }
         });
-    }).GeneratePdf();
-}
+            });
+        }).GeneratePdf();
+    }
 }

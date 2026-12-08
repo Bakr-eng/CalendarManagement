@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;

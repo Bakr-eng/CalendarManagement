@@ -72,6 +72,6 @@ public static class ChecklistItemEndpoints
 
             return Results.Ok();
         });
-        
+
     }
 }

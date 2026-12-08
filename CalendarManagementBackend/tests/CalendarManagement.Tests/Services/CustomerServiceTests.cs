@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Application.DTOs;
+using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Exceptions;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Application.Services;
@@ -43,12 +43,12 @@ public class CustomerServiceTests
         Assert.Equal(2, result.Count);
 
         Assert.Equal(1, result[0].Id);// kontrollerar att Id är korrekt
-        Assert.Equal("Alfa AB", result[0].Name); 
+        Assert.Equal("Alfa AB", result[0].Name);
         Assert.Equal("Anna", result[0].ContactPerson);
         Assert.Equal("anna@alfa.se", result[0].Email);
         Assert.Equal("070-111", result[0].Phone);
 
-        Assert.Equal("Beta AB", result[1].Name); 
+        Assert.Equal("Beta AB", result[1].Name);
         Assert.Null(result[1].ContactPerson);
     }
 
@@ -56,7 +56,7 @@ public class CustomerServiceTests
     public async Task GetAllAsync_WhenNoCustomers_ReturnsEmptyList()
     {
         // Arrange
-        _repositoryMock 
+        _repositoryMock
             .Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Customer>());
 
@@ -353,5 +353,5 @@ public class CustomerServiceTests
         // Assert
         Assert.False(result);
     }
-   
+
 }

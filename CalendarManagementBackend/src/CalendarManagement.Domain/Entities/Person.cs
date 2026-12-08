@@ -1,4 +1,4 @@
-﻿namespace CalendarManagement.Domain.Entities;
+namespace CalendarManagement.Domain.Entities;
 
 // En person som kan vara ansvarig för en aktivitet.
 // Gäst = inget konto. Personal = har ett konto och kan logga in.

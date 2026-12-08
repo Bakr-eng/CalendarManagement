@@ -1,6 +1,7 @@
-﻿
+
 
 namespace CalendarManagement.Application.DTOs;
+
 public record SavedInformationDto(
     int Id,
     string Section,

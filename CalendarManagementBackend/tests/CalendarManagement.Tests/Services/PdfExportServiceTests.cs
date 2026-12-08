@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Application.DTOs;
+using CalendarManagement.Application.DTOs;
 using CalendarManagement.Infrastructure.Pdf;
 using QuestPDF.Infrastructure;
 

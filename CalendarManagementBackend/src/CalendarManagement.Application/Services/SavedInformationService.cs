@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Domain.Entities;

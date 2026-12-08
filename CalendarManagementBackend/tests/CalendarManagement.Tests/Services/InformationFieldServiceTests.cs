@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Application.DTOs;
+using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Application.Services;
 using CalendarManagement.Domain.Entities;

@@ -1,4 +1,4 @@
-﻿using CalendarManagement.Application.DTOs;
+using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Domain.Entities;
 using CalendarManagement.Infrastructure.Data;
@@ -32,12 +32,12 @@ public class ActivityRepository(CalendarDbContext db) : IActivityRepository
         }
         if (filter.Year.HasValue)
         {
-           query = query.Where(a => a.Date.Year == filter.Year.Value);
+            query = query.Where(a => a.Date.Year == filter.Year.Value);
         }
 
         if (filter.Month.HasValue)
         {
-           query = query.Where(a => a.Date.Month == filter.Month.Value);
+            query = query.Where(a => a.Date.Month == filter.Month.Value);
         }
 
         if (!string.IsNullOrWhiteSpace(filter.Search)) // Om sökfältet inte är tomt, filtrera på sökord

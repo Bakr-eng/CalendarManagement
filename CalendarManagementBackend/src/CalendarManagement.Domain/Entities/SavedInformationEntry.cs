@@ -1,4 +1,4 @@
-﻿
+
 namespace CalendarManagement.Domain.Entities;
 
 public class SavedInformationEntry
