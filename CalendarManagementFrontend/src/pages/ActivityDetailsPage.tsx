@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import ActivityAttachments from "../features/activities/components/ActivityAttachments";
 import ActivityDetailsLayout from "../features/activities/components/ActivityDetailsLayout";
 import "../features/activities/components/ActivityOverview.css";
+import { getActivityTypeLabel } from "../features/activities/activityTypeLabels";
 import {
   type Section,
 } from "../features/activities/activitySections";
@@ -102,7 +103,7 @@ function ActivityDetailsPage() {
 
             <div className="activity-summary-details">
               <p>
-                <strong>Typ:</strong> {activity.type}
+                <strong>Typ:</strong> {getActivityTypeLabel(activity.type)}
               </p>
               <p>
                 <strong>Datum:</strong> {new Date(activity.date).toLocaleDateString("sv-SE")}

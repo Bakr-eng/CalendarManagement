@@ -4,6 +4,7 @@ import { createActivity } from "../services/activityService";
 import { CustomerSelect } from "../../customers/components/CustomerSelect";
 import { LocationSelect } from "../../locations/components/LocationSelect";
 import "./activities.css";
+import { getActivityTypeLabel } from "../activityTypeLabels";
 
 type Props = {
   selectedDate?: string;
@@ -82,7 +83,7 @@ export default function CreateActivityForm({
 
       onCreated?.();
     } catch {
-      setError("Could not create activity.");
+      setError("Kunde inte skapa aktivitet.");
     } finally {
       setLoading(false);
     }
@@ -90,9 +91,9 @@ export default function CreateActivityForm({
 
   return (
     <form onSubmit={handleSubmit} className="create-activity-form">
-      <h2>Create Activity</h2>
+      <h2>Skapa Aktivitet</h2>
 
-      {usersLoading && <p>Loading users...</p>}
+      {usersLoading && <p>Laddar användare...</p>}
 
       {usersError && (
         <p className="activity-error" role="alert">
@@ -101,7 +102,7 @@ export default function CreateActivityForm({
       )}
 
       <div className="activity-field">
-        <label htmlFor="date">Date</label>
+        <label htmlFor="date">Datum</label>
         <input
           id="date"
           type="date"
@@ -112,25 +113,25 @@ export default function CreateActivityForm({
       </div>
 
       <div className="activity-field">
-        <label htmlFor="type">Activity type</label>
+        <label htmlFor="type">Aktivitetstyp</label>
         <select id="type" value={type} onChange={(e) => setType(e.target.value)}>
           {activityTypes.map((activityType) => (
             <option key={activityType} value={activityType}>
-              {activityType}
+              {getActivityTypeLabel(activityType)}
             </option>
           ))}
         </select>
       </div>
 
       <div className="activity-field">
-        <label htmlFor="responsiblePerson">Responsible person</label>
+        <label htmlFor="responsiblePerson">Ansvarig person</label>
         <select
           id="responsiblePerson"
           value={selectedUserId}
           onChange={(e) => setSelectedUserId(e.target.value)}
           disabled={usersLoading || !!usersError}
         >
-          <option value="">Not assigned</option>
+          <option value="">Inte tilldelad</option>
           {users.map((user) => (
             <option key={user.id} value={user.id}>
               {user.name}
@@ -157,11 +158,11 @@ export default function CreateActivityForm({
 
       <div className="activity-actions">
         <button type="button" className="activity-cancel activity-cancel-button" onClick={onCancel}>
-          Cancel
+          Avbryt
         </button>
 
         <button type="submit" className="activity-submit activity-submit-button" disabled={loading}>
-          {loading ? "Creating..." : "Create Activity"}
+          {loading ? "skapar..." : "Skapa Aktivitet"}
         </button>
       </div>
     </form>
