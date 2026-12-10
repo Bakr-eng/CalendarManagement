@@ -5,4 +5,5 @@ public record PersonDto(
     string Name,
     bool IsStaff,
     string? Email,
-    string? Role);
+    string? Role,
+    string? AppUserId);

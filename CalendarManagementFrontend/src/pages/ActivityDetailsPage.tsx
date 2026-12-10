@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import ActivityAttachments from "../features/activities/components/ActivityAttachments";
 import ActivityDetailsLayout from "../features/activities/components/ActivityDetailsLayout";
 import "../features/activities/components/ActivityOverview.css";
+import { useAuth } from "../features/auth/authContext";
 import { getActivityTypeLabel } from "../features/activities/activityTypeLabels";
 import {
   type Section,
@@ -11,7 +12,6 @@ import CustomerSubmissions from "../features/activities/components/CustomerSubmi
 import type { Activity } from "../features/activities/services/activityService";
 import CreateActivityForm from "../features/activities/components/CreateActivityForm";
 import { deleteActivity } from "../features/activities/services/activityService";
-import { useAuth } from "../features/auth/authContext";
 
 
 function ActivityDetailsPage() {
@@ -48,6 +48,7 @@ function ActivityDetailsPage() {
     console.error("PDF export failed:", error);
   }
 };
+  
 async function handleActivityUpdated() {
   try {
     const response = await fetch(`/api/activities/${id}`);

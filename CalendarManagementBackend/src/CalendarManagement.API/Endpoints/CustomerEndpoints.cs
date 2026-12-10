@@ -44,5 +44,59 @@ public static class CustomerEndpoints
             var deleted = await service.DeleteAsync(id, ct);
             return deleted ? Results.NoContent() : Results.NotFound();
         }).RequireAuthorization(Policies.AdminOnly);
+
+        group.MapGet("/me", async (
+    ClaimsPrincipal user,
+    ICustomerService service,
+    CancellationToken ct) =>
+{
+    var appUserId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    if (string.IsNullOrWhiteSpace(appUserId))
+    {
+        return Results.Unauthorized();
+    }
+
+    var customer = await service.GetByAppUserIdAsync(appUserId, ct);
+
+    return customer is null
+        ? Results.NotFound()
+        : Results.Ok(customer);
+});
+
+group.MapGet("/me/activities", async (
+    ClaimsPrincipal user,
+    ICustomerService customerService,
+    IActivityService activityService,
+    CancellationToken ct) =>
+{
+    var appUserId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    if (string.IsNullOrWhiteSpace(appUserId))
+    {
+        return Results.Unauthorized();
+    }
+
+    var customer = await customerService.GetByAppUserIdAsync(appUserId, ct);
+
+    if (customer is null)
+{
+    return Results.NotFound();
+}
+
+
+var activities = await activityService.GetAllAsync(
+    new ActivityFilter(
+        null,
+        customer.Id,
+        null,
+        null,
+        null,
+        null),
+    ct);
+
+return Results.Ok(activities);
+});
+    
     }
 }

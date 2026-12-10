@@ -23,6 +23,7 @@ export interface Customer {
   customerType: CustomerType;
   // I listan är personnummer maskerat (19121212-****), i detaljerna visas hela
   identityNumber: string | null;
+  appUserId: string | null;
 }
 
 export interface CreateCustomerRequest {
@@ -32,6 +33,7 @@ export interface CreateCustomerRequest {
   phone?: string;
   customerType: CustomerType;
   identityNumber?: string;
+  appUserId?: string;
 }
 
 // Samma fält som när man skapar en kund

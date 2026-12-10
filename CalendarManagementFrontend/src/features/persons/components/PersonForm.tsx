@@ -67,7 +67,7 @@ export function PersonForm({ onSubmit, onCancel }: PersonFormProps) {
           onChange={(e) => setIsStaff(e.target.value === "staff")}
         >
           <option value="guest">Gäst – kan vara ansvarig, loggar inte in</option>
-          <option value="staff">Personal – får ett konto och kan logga in</option>
+          <option value="staff">Personal/Kund – får ett konto och kan logga in</option>
         </select>
       </div>
 
@@ -98,6 +98,7 @@ export function PersonForm({ onSubmit, onCancel }: PersonFormProps) {
             >
               <option value="Employee">{roleLabels.Employee}</option>
               <option value="Admin">{roleLabels.Admin}</option>
+              <option value="Customer">{roleLabels.Customer}</option>
             </select>
           </div>
 

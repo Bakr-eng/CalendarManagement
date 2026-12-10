@@ -1,9 +1,13 @@
 // Samma värden som Roles.cs i backend
-export type StaffRole = "Admin" | "Employee";
+export type StaffRole =
+  | "Admin"
+  | "Employee"
+  | "Customer";
 
 export const roleLabels: Record<StaffRole, string> = {
   Admin: "Admin",
   Employee: "Medarbetare",
+  Customer: "Kund",
 };
 
 // Samma form som PersonDto i backend
@@ -13,6 +17,7 @@ export interface Person {
   isStaff: boolean;        
   email: string | null;    // bara personal
   role: StaffRole | null;  // bara personal
+  appUserId: string | null; // bara personal
 }
 
 export interface CreatePersonRequest {

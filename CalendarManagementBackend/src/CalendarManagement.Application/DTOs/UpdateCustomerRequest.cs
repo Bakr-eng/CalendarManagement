@@ -8,5 +8,6 @@ public record UpdateCustomerRequest(
     string? Email,
     string? Phone,
     CustomerType CustomerType = CustomerType.Company,
-    string? IdentityNumber = null
+    string? IdentityNumber = null,
+    string? AppUserId = null
     );

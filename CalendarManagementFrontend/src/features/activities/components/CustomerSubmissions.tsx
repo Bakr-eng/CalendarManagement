@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import "../../../styles/form.css";
 import "./CustomerSubmissions.css";
+import { useAuth } from "../../auth/authContext";
+
 
 type CustomerSubmission = {
   id: number;
@@ -14,6 +16,7 @@ type CustomerSubmission = {
 
 export default function CustomerSubmissions() {
   const { id } = useParams();
+  const { isCustomer } = useAuth();
 
   const [submissions, setSubmissions] = useState<CustomerSubmission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -169,8 +172,13 @@ async function rejectSubmission(id: number) {
 
   return (
     <section>
-      <h1>Kundinskickningar</h1>
+      <h1>
+  {isCustomer
+    ? "Information till arrangören"
+    : "Kundens inskickade information"}
+</h1>
 
+      {isCustomer && (
       <form
         className="form"
         onSubmit={createSubmission}
@@ -236,14 +244,20 @@ async function rejectSubmission(id: number) {
             Skicka in
         </button>
       </form>
+      )}
 
-      <h2>Kundens inskickade information</h2>
+      <h2>
+  {isCustomer
+    ? "Skickad information"
+    : "Inskickningar"}
+</h2>
+
 
       {submissions.length === 0 ? (
         <p>Inga submissions hittades.</p>
       ) : (
         submissions.map(submission => (
-          <div
+         <div
   key={submission.id}
   className="submission-card"
 >
@@ -256,24 +270,27 @@ async function rejectSubmission(id: number) {
   <div className="submission-value">
     {submission.value}
   </div>
+
   <div className="submission-status">
-  Status: {submission.status}
-  <div className="submission-actions">
-  <button
-  onClick={() => approveSubmission(submission.id)}
->
-  Godkänn
-</button>
+    Status: {submission.status}
 
-<button
-  onClick={() => rejectSubmission(submission.id)}
->
-  Avvisa
-</button>
-</div>
-</div>
-</div>
+    {!isCustomer && (
+      <div className="submission-actions">
+        <button
+          onClick={() => approveSubmission(submission.id)}
+        >
+          Godkänn
+        </button>
 
+        <button
+          onClick={() => rejectSubmission(submission.id)}
+        >
+          Avvisa
+        </button>
+      </div>
+    )}
+  </div>
+</div>
         ))
       )}
     </section>

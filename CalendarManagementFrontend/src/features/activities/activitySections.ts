@@ -21,5 +21,5 @@ export const sections: { id: Section; label: string; checklistTitle?: string }[]
   { id: "contact", label: "Kontakt", checklistTitle: "Kontakt" },
   { id: "venue", label: "Plats", checklistTitle: "Plats" },
   { id: "attachments", label: "Bilagor" },
-  { id: "customer-submissions", label: "Kundinskickningar", checklistTitle: "Kundinskickningar" },
+  { id: "customer-submissions", label: "Information till arrangören", checklistTitle: "Information till arrangören" },
 ];

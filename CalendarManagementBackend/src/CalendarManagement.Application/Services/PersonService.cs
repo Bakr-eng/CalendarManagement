@@ -117,9 +117,9 @@ public class PersonService(IPersonRepository repository, IAccountService account
                 errors["email"] = ["E-post måste fyllas i för personal."];
             }
 
-            if (request.Role is not (Roles.Admin or Roles.Employee))
+            if (request.Role is not (Roles.Admin or Roles.Employee or Roles.Customer))
             {
-                errors["role"] = ["Roll måste vara Admin eller Employee."];
+                 errors["role"] = ["Roll måste vara Admin, Employee eller Customer."];
             }
 
             if (string.IsNullOrWhiteSpace(request.Password))
@@ -143,6 +143,6 @@ public class PersonService(IPersonRepository repository, IAccountService account
             staffAccounts.TryGetValue(person.AppUserId, out account);
         }
 
-        return new PersonDto(person.Id, person.Name, person.IsStaff, account?.Email, account?.Role);
+        return new PersonDto(person.Id, person.Name, person.IsStaff, account?.Email, account?.Role, person.AppUserId);
     }
 }
