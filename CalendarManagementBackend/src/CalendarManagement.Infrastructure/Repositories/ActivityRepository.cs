@@ -32,14 +32,22 @@ public class ActivityRepository(CalendarDbContext db, IAttachmentStorage storage
         {
             query = query.Where(a => a.ResponsiblePersonId == filter.ResponsiblePersonId);
         }
+
+        // År, eller år + månad, som ett datumintervall: start <= Date < end.
+        // Då kan SQL Server använda indexet på Date. Med a.Date.Year == 2026
+        // måste den räkna ut YEAR() för varje rad i hela tabellen.
+        // (ActivityService har redan kontrollerat att month bara skickas med year.)
         if (filter.Year.HasValue)
         {
-            query = query.Where(a => a.Date.Year == filter.Year.Value);
-        }
+            var start = filter.Month.HasValue
+                ? new DateTime(filter.Year.Value, filter.Month.Value, 1) // t.ex. 2026-12-01
+                : new DateTime(filter.Year.Value, 1, 1);                // t.ex. 2026-01-01
 
-        if (filter.Month.HasValue)
-        {
-            query = query.Where(a => a.Date.Month == filter.Month.Value);
+            var end = filter.Month.HasValue
+                ? start.AddMonths(1)  // 2027-01-01
+                : start.AddYears(1);  // 2027-01-01
+
+            query = query.Where(a => a.Date >= start && a.Date < end);
         }
 
         if (!string.IsNullOrWhiteSpace(filter.Search)) // Om sökfältet inte är tomt, filtrera på sökord
