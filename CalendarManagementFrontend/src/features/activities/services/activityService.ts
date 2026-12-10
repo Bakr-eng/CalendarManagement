@@ -80,6 +80,37 @@ export async function createActivity(
 }
 
 // "Scandinavium, Göteborg · Live Nation"
+export async function updateActivity(
+  id: number,
+  activity: CreateActivityRequest
+): Promise<Activity> {
+  const response = await fetch(`/api/activities/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(activity),
+  });
+
+  if (!response.ok) {
+    throw new Error("Kunde inte uppdatera aktiviteten");
+  }
+
+  return response.json();
+}
+
+
+export async function deleteActivity(id: number): Promise<void> {
+  const response = await fetch(`/api/activities/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    throw new Error("Kunde inte ta bort aktiviteten.");
+  }
+}
+
+// "Scandinavium, Göteborg · Live Nation" – det som visas under typen
 export function formatActivityDetails(activity: Activity): string {
   const parts: string[] = [];
 

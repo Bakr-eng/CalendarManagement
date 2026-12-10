@@ -4,23 +4,14 @@ namespace CalendarManagement.Application.Interfaces;
 
 public interface IChecklistItemRepository
 {
-    Task<List<ChecklistItem>> GetByActivityIdAsync(
-        int activityId,
-        CancellationToken ct = default);
+    Task<List<ChecklistItem>> GetByActivityIdAsync(int activityId, CancellationToken ct = default);
 
-    Task AddAsync(
-        ChecklistItem item,
-        CancellationToken ct = default);
+    // Spårad av EF Core, så att ändringar sparas med SaveChangesAsync
+    Task<ChecklistItem?> GetByIdAsync(int id, CancellationToken ct = default);
 
-    Task DeleteAsync(
-        int id,
-        CancellationToken ct = default);
+    Task AddAsync(ChecklistItem item, CancellationToken ct = default);
 
-    Task SaveChangesAsync(
-        CancellationToken ct = default);
+    void Remove(ChecklistItem item);
 
-    Task UpdateCompletedAsync(
-    int id,
-    bool completed,
-    CancellationToken ct = default);
+    Task SaveChangesAsync(CancellationToken ct = default);
 }

@@ -16,4 +16,10 @@ public interface IActivityRepository
     Task<Activity> AddAsync(
         Activity activity,
         CancellationToken ct = default);
+    Task<bool> UpdateAsync(
+    Activity activity,
+    CancellationToken ct = default);
+    Task<bool> DeleteAsync(
+    int id,
+    CancellationToken ct = default);
 }

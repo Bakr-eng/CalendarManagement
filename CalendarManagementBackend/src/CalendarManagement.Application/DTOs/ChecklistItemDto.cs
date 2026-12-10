@@ -1,14 +1,9 @@
 namespace CalendarManagement.Application.DTOs;
 
-public class ChecklistItemDto
-{
-    public int Id { get; set; }
-
-    public int ActivityId { get; set; }
-
-    public string Section { get; set; } = string.Empty;
-
-    public string Text { get; set; } = string.Empty;
-
-    public bool Completed { get; set; }
-}
+// Det frontend får tillbaka – aldrig själva entiteten
+public record ChecklistItemDto(
+    int Id,
+    int ActivityId,
+    string Section,
+    string Text,
+    bool Completed);
