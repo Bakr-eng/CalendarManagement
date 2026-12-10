@@ -8,6 +8,8 @@ import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import ActivityOverviewSections from "./ActivityOverviewSections";
 import ActivityAttachments from "./ActivityAttachments";
+import { useAuth } from "../../auth/authContext";
+
 
 type Props = {
   children: ReactNode;
@@ -79,7 +81,7 @@ async function fetchInformationStatus(
 
 const { id } = useParams();
 const activityId = Number(id);
-
+const { isCustomer } = useAuth();
 const [informationStatuses, setInformationStatuses] =
   useState<Record<string, string>>({});
 
@@ -138,7 +140,13 @@ useEffect(() => {
           <h2>Aktivitet</h2>
 
           <nav aria-label="Aktivitetsmeny">
-            {sections.map((section) => (
+            {sections
+  .filter(
+    (section) =>
+      !isCustomer ||
+      section.id === "customer-submissions"
+  )
+  .map((section) => (
               <button
                 key={section.id}
                 type="button"

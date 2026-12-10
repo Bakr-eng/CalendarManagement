@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import ActivityAttachments from "../features/activities/components/ActivityAttachments";
 import ActivityDetailsLayout from "../features/activities/components/ActivityDetailsLayout";
 import "../features/activities/components/ActivityOverview.css";
+import { useAuth } from "../features/auth/authContext";
 import {
   type Section,
 } from "../features/activities/activitySections";
@@ -26,6 +27,7 @@ function ActivityDetailsPage() {
   const { id } = useParams();
   const [activity, setActivity] = useState<Activity | null>(null);
   const [activeSection, setActiveSection] = useState<Section>("overview");
+  const { isCustomer } = useAuth();
   const handleExportPdf = async () => {
   try {
     const response = await fetch(`/api/activities/${id}/pdf`);
@@ -51,6 +53,11 @@ function ActivityDetailsPage() {
     console.error("PDF export failed:", error);
   }
 };
+  useEffect(() => {
+  if (isCustomer) {
+    setActiveSection("customer-submissions");
+  }
+}, [isCustomer]);
 
   useEffect(() => {
     fetch(`/api/activities/${id}`)

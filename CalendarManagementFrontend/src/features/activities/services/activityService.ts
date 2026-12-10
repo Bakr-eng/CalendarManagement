@@ -30,7 +30,6 @@ export interface ActivityFilter {
 }
 
 export async function getActivities(filter: ActivityFilter = {}): Promise<Activity[]> {
-  // Bygg t.ex. ?search=live&customerId=2 – bara de filter som har ett värde
   const params = new URLSearchParams();
 
   if (filter.search?.trim()) params.set("search", filter.search.trim());
@@ -41,7 +40,9 @@ export async function getActivities(filter: ActivityFilter = {}): Promise<Activi
   }
 
   const query = params.toString();
-  const response = await fetch(query ? `/api/activities?${query}` : "/api/activities");
+  const response = await fetch(
+    query ? `/api/activities?${query}` : "/api/activities"
+  );
 
   if (!response.ok) {
     throw new Error("Kunde inte hämta aktiviteter");
@@ -50,7 +51,19 @@ export async function getActivities(filter: ActivityFilter = {}): Promise<Activi
   return response.json();
 }
 
-export async function createActivity(activity: CreateActivityRequest): Promise<Activity> {
+export async function getMyActivities(): Promise<Activity[]> {
+  const response = await fetch("/api/customers/me/activities");
+
+  if (!response.ok) {
+    throw new Error("Kunde inte hämta aktiviteter");
+  }
+
+  return response.json();
+}
+
+export async function createActivity(
+  activity: CreateActivityRequest
+): Promise<Activity> {
   const response = await fetch("/api/activities", {
     method: "POST",
     headers: {
@@ -66,7 +79,7 @@ export async function createActivity(activity: CreateActivityRequest): Promise<A
   return response.json();
 }
 
-// "Scandinavium, Göteborg · Live Nation" – det som visas under typen
+// "Scandinavium, Göteborg · Live Nation"
 export function formatActivityDetails(activity: Activity): string {
   const parts: string[] = [];
 
