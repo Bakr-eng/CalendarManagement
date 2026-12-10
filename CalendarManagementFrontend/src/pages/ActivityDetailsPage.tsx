@@ -18,7 +18,6 @@ function ActivityDetailsPage() {
   const { id } = useParams();
   const [activity, setActivity] = useState<Activity | null>(null);
   const [activeSection, setActiveSection] = useState<Section>("overview");
-  const { isCustomer } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const navigate = useNavigate();
   const [isDeleting, setIsDeleting] = useState(false);
@@ -49,11 +48,7 @@ function ActivityDetailsPage() {
     console.error("PDF export failed:", error);
   }
 };
-  useEffect(() => {
-  if (isCustomer) {
-    setActiveSection("customer-submissions");
-  }
-}, [isCustomer]);
+  
 async function handleActivityUpdated() {
   try {
     const response = await fetch(`/api/activities/${id}`);
