@@ -172,8 +172,13 @@ async function rejectSubmission(id: number) {
 
   return (
     <section>
-      <h1>Kundinskickningar</h1>
+      <h1>
+  {isCustomer
+    ? "Information till arrangören"
+    : "Kundens inskickade information"}
+</h1>
 
+      {isCustomer && (
       <form
         className="form"
         onSubmit={createSubmission}
@@ -239,8 +244,14 @@ async function rejectSubmission(id: number) {
             Skicka in
         </button>
       </form>
+      )}
 
-      <h2>Kundens inskickade information</h2>
+      <h2>
+  {isCustomer
+    ? "Skickad information"
+    : "Inskickningar"}
+</h2>
+
 
       {submissions.length === 0 ? (
         <p>Inga submissions hittades.</p>

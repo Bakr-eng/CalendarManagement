@@ -65,7 +65,6 @@ function CalendarPage() {
   const navigate = useNavigate();
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const { isCustomer } = useAuth();
-
   const [activities, setActivities] = useState<Activity[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<ActivityFilter>({});
@@ -84,8 +83,8 @@ function CalendarPage() {
     // så att vi inte skickar ett anrop för varje bokstav
     const timer = setTimeout(() => {
   const loadActivities = isCustomer
-    ? getMyActivities()
-    : getActivities(filter);
+  ? getMyActivities()
+  : getActivities(filter);
 
   loadActivities
     .then((data) => {

@@ -158,7 +158,11 @@ useEffect(() => {
               >
                 {/* Bara sektioner med checklista har en statusprick */}
                {informationSections[section.id] && getStatusIcon(informationStatuses[section.id])}
-                {section.label}
+                {section.id === "customer-submissions"
+  ? isCustomer
+    ? "Information till arrangören"
+    : "Kundinformation"
+  : section.label}
               </button>
             ))}
           </nav>

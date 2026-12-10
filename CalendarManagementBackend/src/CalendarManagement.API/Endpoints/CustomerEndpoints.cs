@@ -80,21 +80,22 @@ group.MapGet("/me/activities", async (
     var customer = await customerService.GetByAppUserIdAsync(appUserId, ct);
 
     if (customer is null)
-    {
-        return Results.NotFound();
-    }
+{
+    return Results.NotFound();
+}
 
-    var activities = await activityService.GetAllAsync(
-        new ActivityFilter(
-            null,
-            customer.Id,
-            null,
-            null,
-            null,
-            null),
-        ct);
 
-    return Results.Ok(activities);
+var activities = await activityService.GetAllAsync(
+    new ActivityFilter(
+        null,
+        customer.Id,
+        null,
+        null,
+        null,
+        null),
+    ct);
+
+return Results.Ok(activities);
 });
     
     }
