@@ -5,60 +5,36 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CalendarManagement.Infrastructure.Repositories;
 
-public class ChecklistItemRepository : IChecklistItemRepository
+public class ChecklistItemRepository(CalendarDbContext context) : IChecklistItemRepository
 {
-    private readonly CalendarDbContext _context;
-
-    public ChecklistItemRepository(CalendarDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<List<ChecklistItem>> GetByActivityIdAsync(
         int activityId,
         CancellationToken ct = default)
     {
-        return await _context.ChecklistItems
+        return await context.ChecklistItems
+            .AsNoTracking()
             .Where(x => x.ActivityId == activityId)
+            .OrderBy(x => x.Id)
             .ToListAsync(ct);
     }
 
-    public async Task AddAsync(
-        ChecklistItem item,
-        CancellationToken ct = default)
+    public async Task<ChecklistItem?> GetByIdAsync(int id, CancellationToken ct = default)
     {
-        await _context.ChecklistItems.AddAsync(item, ct);
+        return await context.ChecklistItems.FirstOrDefaultAsync(x => x.Id == id, ct);
     }
 
-    public async Task DeleteAsync(
-        int id,
-        CancellationToken ct = default)
+    public async Task AddAsync(ChecklistItem item, CancellationToken ct = default)
     {
-        var item = await _context.ChecklistItems
-            .FirstOrDefaultAsync(x => x.Id == id, ct);
-
-        if (item is not null)
-        {
-            _context.ChecklistItems.Remove(item);
-        }
-    }
-    public async Task UpdateCompletedAsync(
-    int id,
-    bool completed,
-    CancellationToken ct = default)
-    {
-        var item = await _context.ChecklistItems
-            .FirstOrDefaultAsync(x => x.Id == id, ct);
-
-        if (item is not null)
-        {
-            item.Completed = completed;
-        }
+        await context.ChecklistItems.AddAsync(item, ct);
     }
 
-    public async Task SaveChangesAsync(
-        CancellationToken ct = default)
+    public void Remove(ChecklistItem item)
     {
-        await _context.SaveChangesAsync(ct);
+        context.ChecklistItems.Remove(item);
+    }
+
+    public async Task SaveChangesAsync(CancellationToken ct = default)
+    {
+        await context.SaveChangesAsync(ct);
     }
 }

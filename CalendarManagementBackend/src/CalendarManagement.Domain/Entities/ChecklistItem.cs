@@ -2,6 +2,9 @@ namespace CalendarManagement.Domain.Entities;
 
 public class ChecklistItem
 {
+
+    public const int SectionMaxLength = 50;
+    public const int TextMaxLength = 500;
     public int Id { get; set; }
 
     public int ActivityId { get; set; }
