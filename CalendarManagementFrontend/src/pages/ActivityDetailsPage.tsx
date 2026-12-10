@@ -131,13 +131,15 @@ async function handleDeleteActivity() {
         <h2>Aktivitet #{activity.id}</h2>
 
         <div className="activity-summary-actions">
-          <button
-            type="button"
-            className="activity-summary-edit"
-            onClick={() => setIsEditing(true)}
-          >
-            Redigera
-          </button>
+          {isAdmin && (
+  <button
+    type="button"
+    className="activity-summary-edit"
+    onClick={() => setIsEditing(true)}
+  >
+    Redigera
+  </button>
+)}
 
           <button
             type="button"

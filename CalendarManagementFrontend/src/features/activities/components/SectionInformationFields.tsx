@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getChecklistStatus } from "../services/checklistStatus";
 import "./SectionInformationFields.css";
+import { useAuth } from "../../auth/authContext";
 import SavedInformationSuggestions, {
   type SavedInformationSuggestion
 } from "./SavedInformationSuggestions";
@@ -34,7 +35,7 @@ const reusableNameFields: Record<string, string> = {
 export default function SectionInformationFields({ section, title, onSaved }: Props) {
   const { id } = useParams();
   const activityId = Number(id);
-
+  const { isCustomer } = useAuth();
   const [fields, setFields] = useState<InformationField[]>([]);
   const [drafts, setDrafts] = useState<Record<string, FieldDraft>>({});
   const [loading, setLoading] = useState(true);
@@ -277,7 +278,7 @@ async function saveAllFields() {
               <textarea
                 className="hotel-field-input hotel-field-textarea"
                 value={draft.value}
-                disabled={isSaving}
+                disabled={isSaving || isCustomer}
                 rows={4}
                 placeholder="Ange beskrivning..."
                 onChange={(event) => {
@@ -291,7 +292,7 @@ async function saveAllFields() {
                 className="hotel-field-input"
                 type="text"
                 value={draft.value}
-                disabled={isSaving}
+                disabled={isSaving || isCustomer}
                 placeholder={`Ange ${field.label.toLowerCase()}...`}
                 onChange={(event) => {
                   updateDraft(field, {
@@ -326,7 +327,7 @@ async function saveAllFields() {
                 <input
                   type="checkbox"
                   checked={draft.manuallyCompleted}
-                  disabled={isSaving}
+                  disabled={isSaving || isCustomer}
                   onChange={event =>
                     updateDraft(field, {
                       manuallyCompleted: event.target.checked
@@ -343,21 +344,23 @@ async function saveAllFields() {
     })}
   </div>
 
-    <div className="hotel-save-actions">
-      <button
-        type="button"
-        className="uv-primary-button"
-        onClick={() => void saveAllFields()}
-        disabled={
-          savingKey !== null ||
-          !fields.some(
-            field => drafts[field.fieldKey] !== undefined
-          )
-        }
-      >
-        {savingKey !== null ? "Sparar..." : "Spara ändringar"}
-      </button>
-    </div>
+    {!isCustomer && (
+  <div className="hotel-save-actions">
+    <button
+      type="button"
+      className="uv-primary-button"
+      onClick={() => void saveAllFields()}
+      disabled={
+        savingKey !== null ||
+        !fields.some(
+          field => drafts[field.fieldKey] !== undefined
+        )
+      }
+    >
+      {savingKey !== null ? "Sparar..." : "Spara ändringar"}
+    </button>
+  </div>
+)}
   </section>
 );
 
