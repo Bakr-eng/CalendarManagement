@@ -12,7 +12,6 @@ import CustomerSubmissions from "../features/activities/components/CustomerSubmi
 import type { Activity } from "../features/activities/services/activityService";
 import CreateActivityForm from "../features/activities/components/CreateActivityForm";
 import { deleteActivity } from "../features/activities/services/activityService";
-import { useAuth } from "../features/auth/authContext";
 
 
 function ActivityDetailsPage() {
