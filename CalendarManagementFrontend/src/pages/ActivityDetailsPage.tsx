@@ -12,6 +12,7 @@ import CustomerSubmissions from "../features/activities/components/CustomerSubmi
 import type { Activity } from "../features/activities/services/activityService";
 import CreateActivityForm from "../features/activities/components/CreateActivityForm";
 import { deleteActivity } from "../features/activities/services/activityService";
+import OtherInformation from "../features/activities/components/OtherInformation";
 
 
 function ActivityDetailsPage() {
@@ -194,8 +195,13 @@ async function handleDeleteActivity() {
       )}
       {/* --------------- Bilagor i sidomenyn ---------------- */}
       {activeSection === "attachments" && <ActivityAttachments />}
+
+      {/* --------------- Övrig information i sidomenyn ---------------- */}
+      {activeSection === "other" && <OtherInformation activityId={activity.id} />}
+
       {/* --------------- Kundinskickningar i sidomenyn ---------------- */}
       {activeSection === "customer-submissions" && <CustomerSubmissions />}
+
     </ActivityDetailsLayout>
 
     {isEditing && (

@@ -56,6 +56,11 @@ public class InformationFieldService(
                 ("venueName", "Arenanamn"),
                 ("venueAddress", "Adress"),
                 ("loadInTime", "Inlastningstid")
+            ],
+
+            ["Övrigt"] =
+            [
+                ("extraNotes", "Extra information")
             ]
 
         };
@@ -210,8 +215,12 @@ public class InformationFieldService(
 
         var value = request.Value?.Trim() ?? "";
 
-        if (value.Length > 4000)
-            throw ValidationError("value", "Texten får innehålla högst 4000 tecken.");
+        var maxLength = sectionName == "Övrigt" ? 50000 : 4000;
+    
+        if (value.Length > maxLength)
+            throw ValidationError(
+                "value",
+                $"Texten får innehålla högst {maxLength} tecken.");
 
         var activity = await activityRepository.GetByIdAsync(
             activityId, ct);
