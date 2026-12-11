@@ -22,7 +22,7 @@ public class ActivityInformationFieldConfiguration
 
         builder.Property(f => f.Value)
             .IsRequired()
-            .HasMaxLength(4000);
+            .HasColumnType("nvarchar(max)");
 
         builder.HasIndex(f => new
         {

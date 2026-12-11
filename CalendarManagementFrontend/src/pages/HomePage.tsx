@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../features/auth/authContext";
 import { getActivities, type Activity } from "../features/activities/services/activityService";
 import "./HomePage.css";
+import { getActivityTypeLabel } from "../features/activities/activityTypeLabels";
 
 // ---------- Hjälpfunktioner för datum ----------
 // Vi jämför datum som text "YYYY-MM-DD" – enkelt och utan tidszonsproblem.
@@ -156,7 +157,7 @@ function HomePage() {
                     <Link to={`/activities/${activity.id}`} className="home-item">
                       <span className="home-item-date">{formatDay(activityDateKey(activity))}</span>
                       <span className="home-item-main">
-                        <strong>{activity.type}</strong>
+                        <strong>{getActivityTypeLabel(activity.type)}</strong>
                         <span className="home-item-place">
                           {activity.locationName
                             ? `${activity.locationName}, ${activity.locationCity}`

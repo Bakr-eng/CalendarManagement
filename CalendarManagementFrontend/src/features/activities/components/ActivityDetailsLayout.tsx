@@ -170,18 +170,18 @@ useEffect(() => {
 
         
       <main className="activity-main">
-        {selectedInformation ? (
-          <SectionInformationFields
-            key={activeSection}
-            section={selectedInformation.section}
-            title={selectedInformation.title}
-            onSaved={(status) => {
-              setInformationStatuses(previous => ({
-                ...previous,
-                [activeSection]: status
-              }));
-            }}
-          />
+      {selectedInformation ? (
+        <SectionInformationFields
+          key={activeSection}
+          section={selectedInformation.section}
+          title={selectedInformation.title}
+          onSaved={(status) => {
+            setInformationStatuses((previous) => ({
+              ...previous,
+              [activeSection]: status,
+            }));
+          }}
+        />
         ) : activeSection === "overview" ? (
           <>
             {children}
