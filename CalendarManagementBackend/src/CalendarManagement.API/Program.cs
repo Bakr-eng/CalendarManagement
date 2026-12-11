@@ -49,9 +49,6 @@ builder.Services.AddScoped<IActivityService, ActivityService>();
 builder.Services.AddScoped<ILocationRepository, LocationRepository>();
 builder.Services.AddScoped<ILocationService, LocationService>();
 
-// Checklist Items
-builder.Services.AddScoped<IChecklistItemRepository, ChecklistItemRepository>();
-builder.Services.AddScoped<IChecklistItemService, ChecklistItemService>();
 
 // PDF Export
 builder.Services.AddScoped<IPdfExportService, PdfExportService>();
@@ -162,7 +159,6 @@ app.MapActivityEndpoints();
 app.MapCustomerEndpoints();
 app.MapLocationEndpoints();
 app.MapPersonEndpoints();
-app.MapChecklistItemEndpoints();
 app.MapInformationFieldEndpoints();
 app.MapAttachmentEndpoints();
 app.MapAuthEndpoints();

@@ -17,7 +17,7 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -134,37 +134,6 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("ActivityInformationFields");
-                });
-
-            modelBuilder.Entity("CalendarManagement.Domain.Entities.ChecklistItem", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ActivityId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("Completed")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Section")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("Text")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ActivityId");
-
-                    b.ToTable("ChecklistItems");
                 });
 
             modelBuilder.Entity("CalendarManagement.Domain.Entities.Customer", b =>
@@ -586,17 +555,6 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                     b.Navigation("Activity");
                 });
 
-            modelBuilder.Entity("CalendarManagement.Domain.Entities.ChecklistItem", b =>
-                {
-                    b.HasOne("CalendarManagement.Domain.Entities.Activity", "Activity")
-                        .WithMany("ChecklistItems")
-                        .HasForeignKey("ActivityId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Activity");
-                });
-
             modelBuilder.Entity("CalendarManagement.Domain.Entities.CustomerSubmission", b =>
                 {
                     b.HasOne("CalendarManagement.Domain.Entities.Activity", "Activity")
@@ -665,11 +623,6 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("CalendarManagement.Domain.Entities.Activity", b =>
-                {
-                    b.Navigation("ChecklistItems");
                 });
 #pragma warning restore 612, 618
         }

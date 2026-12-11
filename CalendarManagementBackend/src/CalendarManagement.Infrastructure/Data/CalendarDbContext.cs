@@ -11,7 +11,6 @@ public class CalendarDbContext(DbContextOptions<CalendarDbContext> options) : Id
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Person> Persons => Set<Person>();
     public DbSet<Location> Locations => Set<Location>();
-    public DbSet<ChecklistItem> ChecklistItems => Set<ChecklistItem>();
     public DbSet<ActivityAttachment> ActivityAttachments => Set<ActivityAttachment>();
     public DbSet<ActivityInformationField> ActivityInformationFields => Set<ActivityInformationField>();
     public DbSet<SavedInformationEntry> SavedInformationEntries => Set<SavedInformationEntry>();
