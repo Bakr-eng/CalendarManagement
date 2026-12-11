@@ -111,10 +111,7 @@ public class ActivityRepository(CalendarDbContext db, IAttachmentStorage storage
         if (activity is null)
             return false;
 
-        // Hämta data som tillhör aktiviteten
-        var checklistItems = await db.ChecklistItems
-            .Where(c => c.ActivityId == id)
-            .ToListAsync(ct);
+       
 
         var informationFields = await db.ActivityInformationFields
             .Where(f => f.ActivityId == id)
@@ -129,7 +126,6 @@ public class ActivityRepository(CalendarDbContext db, IAttachmentStorage storage
             .ToListAsync(ct);
 
         // Ta bort kopplade databasposter först
-        db.ChecklistItems.RemoveRange(checklistItems);
         db.ActivityInformationFields.RemoveRange(informationFields);
         db.ActivityAttachments.RemoveRange(attachments);
         db.CustomerSubmissions.RemoveRange(customerSubmissions);
