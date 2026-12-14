@@ -71,7 +71,7 @@ async function handleDeleteActivity() {
 
   const confirmed = window.confirm(
     `Vill du verkligen ta bort aktivitet #${activity.id}?\n\n` +
-    "Bilagor, checklistor och informationsfält kommer också att tas bort. " +
+    "Bilagor och informationsfält kommer också att tas bort. " +
     "Detta kan inte ångras."
   );
 
