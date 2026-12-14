@@ -348,7 +348,7 @@ async function saveAllFields() {
   <div className="hotel-save-actions">
     <button
       type="button"
-      className="uv-primary-button"
+      className="uv-primary-button activity-save-button"
       onClick={() => void saveAllFields()}
       disabled={
         savingKey !== null ||
