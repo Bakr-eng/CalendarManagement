@@ -21,9 +21,33 @@
 .submission-value {
   opacity: 0.9;
 }
+
 .submission-status {
   margin-top: 12px;
   font-size: 14px;
   font-weight: 600;
 }
 
+.submission-status.status-approved {
+  color: #22c55e;
+}
+
+.submission-status.status-rejected {
+  color: #ef4444;
+}
+
+.submission-status.status-pending {
+  color: #facc15;
+}
+
+.submission-card.status-approved {
+  border-left: 6px solid #22c55e;
+}
+
+.submission-card.status-rejected {
+  border-left: 6px solid #ef4444;
+}
+
+.submission-card.status-pending {
+  border-left: 6px solid #facc15;
+}
