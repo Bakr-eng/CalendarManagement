@@ -121,3 +121,27 @@
     justify-content: flex-end;
   }
 }
+
+.saved-information {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-left: 6px solid #22c55e;
+  background: var(--code-bg);
+  border-radius: 8px;
+}
+
+.saved-information h3 {
+  margin-bottom: 0.5rem;
+}
+
+.saved-information p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.saved-information-empty {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-left: 6px solid #facc15;
+  background: var(--code-bg);
+  border-radius: 8px;
+}

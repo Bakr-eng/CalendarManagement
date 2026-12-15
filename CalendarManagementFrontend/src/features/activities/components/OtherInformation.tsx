@@ -17,6 +17,7 @@ export default function OtherInformation({ activityId }: Props) {
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [savedText, setSavedText] = useState("");
 
   const url = `/api/activities/${activityId}/information-fields/${encodeURIComponent("Övrigt")}`;
 
@@ -39,10 +40,12 @@ export default function OtherInformation({ activityId }: Props) {
         const fields: InformationField[] = await response.json();
 
         if (!controller.signal.aborted) {
-          setText(
-            fields.find(f => f.fieldKey === "extraNotes")?.value ?? ""
-          );
-        }
+  const value =
+    fields.find(f => f.fieldKey === "extraNotes")?.value ?? "";
+
+  setText(value);
+  setSavedText(value);
+}
       } catch {
         if (!controller.signal.aborted) {
           setError("Kunde inte hämta informationen.");
@@ -82,6 +85,7 @@ export default function OtherInformation({ activityId }: Props) {
 
       const result: InformationField = await response.json();
       setText(result.value);
+      setSavedText(result.value);
       setDirty(false);
       setSaved(true);
     } catch {
@@ -106,6 +110,16 @@ return (
       <p>Laddar information...</p>
     ) : (
       <>
+      {savedText ? (
+  <div className="saved-information">
+    <h3>Sparad information</h3>
+    <p>{savedText}</p>
+  </div>
+) : (
+  <div className="saved-information-empty">
+    Ingen information sparad än
+  </div>
+)}
         <div className="other-information-field">
           <label htmlFor="extra-notes">Anteckningar</label>
 
