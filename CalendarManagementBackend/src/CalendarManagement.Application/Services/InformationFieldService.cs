@@ -60,7 +60,8 @@ public class InformationFieldService(
 
             ["Övrigt"] =
             [
-                ("extraNotes", "Extra information")
+                ("extraNotes", "Extra information"),
+                ("customerNotes", "Kundens anteckningar")
             ]
 
         };

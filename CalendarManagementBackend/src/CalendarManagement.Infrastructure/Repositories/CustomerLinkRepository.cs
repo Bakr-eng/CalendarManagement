@@ -15,6 +15,12 @@ public class CustomerLinkRepository(CalendarDbContext db) : ICustomerLinkReposit
             .AsNoTracking()
             .FirstOrDefaultAsync(l => l.ActivityId == activityId, ct);
 
+    // NY: kunden hittar sin aktivitet via token (unikt index -> snabbt)
+    public Task<ActivityCustomerLink?> GetByTokenAsync(string token, CancellationToken ct = default) =>
+        db.ActivityCustomerLinks
+            .AsNoTracking()
+            .FirstOrDefaultAsync(l => l.Token == token, ct);
+
     public async Task ReplaceAsync(ActivityCustomerLink link, CancellationToken ct = default)
     {
         // Båda stegen eller inget
