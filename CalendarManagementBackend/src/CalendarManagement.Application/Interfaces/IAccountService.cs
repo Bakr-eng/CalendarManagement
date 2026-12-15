@@ -10,6 +10,10 @@ public interface IAccountService
 
     Task<string?> ResetPasswordAsync(string appUserId, CancellationToken ct = default);
 
+    // Byter e-post och namn. Returnerar fel (t.ex. e-posten används redan), tom = lyckades.
+    Task<Dictionary<string, string[]>> UpdateAsync(
+        string appUserId, string email, string fullName, CancellationToken ct = default);
+
     Task DeleteAsync(string appUserId, CancellationToken ct = default);
 }
 

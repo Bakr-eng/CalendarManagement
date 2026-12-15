@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using CalendarManagement.Application.DTOs;
 using CalendarManagement.Application.Interfaces;
 
@@ -7,7 +8,7 @@ public static class PersonEndpoints
 {
     public static IEndpointRouteBuilder MapPersonEndpoints(this IEndpointRouteBuilder app)
     {
-        // Läsa: Admin och Employee. Skapa och återställa lösenord: bara Admin.
+        // Läsa: Admin och Employee. Skapa, ändra, ta bort och återställa lösenord: bara Admin.
         var group = app.MapGroup("/api/persons")
             .WithTags("Persons")
             .RequireAuthorization(Policies.Staff);
@@ -29,6 +30,27 @@ public static class PersonEndpoints
         {
             var created = await service.CreateAsync(request, ct);
             return Results.CreatedAtRoute("GetPersonById", new { id = created.Id }, created);
+        })
+        .RequireAuthorization(Policies.AdminOnly);
+
+        // PUT /api/persons/5 – bara Admin. Ändrar namn, och e-post för personal.
+        group.MapPut("/{id:int}", async (
+            int id, UpdatePersonRequest request, IPersonService service, CancellationToken ct) =>
+        {
+            var updated = await service.UpdateAsync(id, request, ct);
+            return updated is null ? Results.NotFound() : Results.Ok(updated);
+        })
+        .RequireAuthorization(Policies.AdminOnly);
+
+        // DELETE /api/persons/5 – bara Admin. Tar också bort kontot om det är personal.
+        group.MapDelete("/{id:int}", async (
+            int id, ClaimsPrincipal user, IPersonService service, CancellationToken ct) =>
+        {
+            // Id på den som är inloggad – används för att stoppa att man tar bort sig själv
+            var currentUserId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var deleted = await service.DeleteAsync(id, currentUserId, ct);
+            return deleted ? Results.NoContent() : Results.NotFound();
         })
         .RequireAuthorization(Policies.AdminOnly);
 

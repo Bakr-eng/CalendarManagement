@@ -97,6 +97,31 @@ public class AccountService(UserManager<AppUser> userManager, CalendarDbContext 
         return newPassword;
     }
 
+    public async Task<Dictionary<string, string[]>> UpdateAsync(
+        string appUserId, string email, string fullName, CancellationToken ct = default)
+    {
+        var user = await userManager.FindByIdAsync(appUserId);
+        if (user is null)
+        {
+            return new Dictionary<string, string[]>
+            {
+                ["account"] = ["Kontot hittades inte."]
+            };
+        }
+
+        // Inloggningen använder e-posten, och UserName är samma som e-posten
+        user.Email = email;
+        user.UserName = email;
+        user.FullName = fullName;
+
+        // UpdateAsync kontrollerar också att e-posten inte redan används
+        var result = await userManager.UpdateAsync(user);
+
+        return result.Succeeded
+            ? new Dictionary<string, string[]>()
+            : ToErrors(result);
+    }
+
     public async Task DeleteAsync(string appUserId, CancellationToken ct = default)
     {
         var user = await userManager.FindByIdAsync(appUserId);
