@@ -1,0 +1,150 @@
+/* Kundens sida via länken – samma färger som resten av appen (theme.css) */
+.submit-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.submit-header {
+  margin-bottom: 20px;
+}
+
+.submit-brand {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--uv-primary);
+}
+
+.submit-header h1 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--uv-text);
+}
+
+.submit-card {
+  margin-bottom: 16px;
+  padding: 20px;
+  background: var(--uv-card);
+  border: 1px solid var(--uv-border);
+  border-radius: 12px;
+}
+
+.submit-card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: var(--uv-primary);
+}
+
+.submit-muted {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--uv-text-secondary);
+}
+
+/* Datum / Plats */
+.submit-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+}
+
+.submit-details dt {
+  font-weight: 600;
+  color: var(--uv-text-secondary);
+}
+
+.submit-details dd {
+  margin: 0;
+  color: var(--uv-text);
+}
+
+.submit-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  padding: 12px;
+  background: var(--uv-input);
+  color: var(--uv-text);
+  border: 1px solid var(--uv-border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
+
+.submit-textarea:focus {
+  outline: 2px solid var(--uv-primary);
+  outline-offset: 1px;
+}
+
+.submit-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.submit-success {
+  color: var(--uv-success);
+  font-weight: 600;
+}
+
+.submit-error {
+  margin: 12px 0 0;
+  color: var(--uv-error);
+}
+
+/* Knappen "Välj bilder" – den riktiga file-inputen är dold */
+.submit-upload {
+  display: inline-block;
+  padding: 11px 20px;
+  background: var(--uv-primary-soft);
+  color: var(--uv-primary);
+  border: 1px dashed var(--uv-primary);
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit-upload:hover {
+  background: var(--uv-hover);
+}
+
+.submit-upload.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.submit-upload input {
+  display: none;
+}
+
+.submit-images {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--uv-success);
+}
+
+.submit-images li {
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+/* Mobil */
+@media (max-width: 480px) {
+  .submit-header h1 {
+    font-size: 22px;
+  }
+
+  .submit-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

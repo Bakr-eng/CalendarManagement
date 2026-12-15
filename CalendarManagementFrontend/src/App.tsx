@@ -12,6 +12,7 @@ const CalendarPage = lazy(() => import("./pages/CalendarPage"));
 const CustomersPage = lazy(() => import("./pages/CustomersPage"));
 const LocationsPage = lazy(() => import("./pages/LocationsPage"));
 const PersonsPage = lazy(() => import("./pages/PersonsPage"));
+const CustomerSubmitPage = lazy(() => import("./pages/CustomerSubmitPage"));
 
 function App() {
   return (
@@ -21,6 +22,9 @@ function App() {
           <Routes>
             {/* Öppen sida */}
             <Route path="/login" element={<LoginPage />} />
+
+             {/* Kundens sida via länken – öppen, ingen inloggning */}
+            <Route path="/submit/:token" element={<CustomerSubmitPage />} />
 
             {/* Allt härunder kräver inloggning */}
             <Route element={<RequireAuth />}>
