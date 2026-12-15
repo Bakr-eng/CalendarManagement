@@ -14,6 +14,8 @@ public interface IInformationFieldService
         string fieldKey,
         SaveInformationFieldRequest request,
         CancellationToken ct = default);
+    List<InformationSectionDefinitionDto> GetCustomerSections();
+
     Task<List<ActivityPdfSectionDto>> GetAllSectionsAsync(
     int activityId,
     CancellationToken ct = default);

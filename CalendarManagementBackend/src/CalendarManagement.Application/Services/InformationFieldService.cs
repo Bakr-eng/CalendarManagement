@@ -65,6 +65,19 @@ public class InformationFieldService(
             ]
 
         };
+    // Övrigt är inte med – där skriver kunden direkt i sitt eget fält (customerNotes).
+    public List<InformationSectionDefinitionDto> GetCustomerSections()
+    {
+        return Definitions
+            .Where(section => !string.Equals(section.Key, "Övrigt", StringComparison.OrdinalIgnoreCase))
+            .Select(section => new InformationSectionDefinitionDto(
+                section.Key,
+                section.Value
+                    .Select(field => new InformationFieldDefinitionDto(field.Key, field.Label))
+                    .ToList()))
+            .ToList();
+    }
+
     private static string GetSectionName(string section)
     {
         return Definitions.Keys.FirstOrDefault(
@@ -72,8 +85,6 @@ public class InformationFieldService(
                 s, section, StringComparison.OrdinalIgnoreCase))
             ?? throw ValidationError("section", "Okänd sektion.");
     }
-    // Samma felformat som Customer, Location m.fl.: ValidationExceptionHandler
-    // gör om det till 400 med { "errors": { "section": ["Okänd sektion."] } }
     private static RequestValidationException ValidationError(string field, string message)
     {
         return new RequestValidationException(new Dictionary<string, string[]>
@@ -217,7 +228,7 @@ public class InformationFieldService(
         var value = request.Value?.Trim() ?? "";
 
         var maxLength = sectionName == "Övrigt" ? 50000 : 4000;
-    
+
         if (value.Length > maxLength)
             throw ValidationError(
                 "value",
