@@ -259,8 +259,9 @@ async function rejectSubmission(id: number) {
         submissions.map(submission => (
          <div
   key={submission.id}
-  className="submission-card"
+  className={`submission-card status-${submission.status.toLowerCase()}`}
 >
+
   <h3>{submission.section}</h3>
 
   <div className="submission-title">
@@ -271,8 +272,16 @@ async function rejectSubmission(id: number) {
     {submission.value}
   </div>
 
-  <div className="submission-status">
-    Status: {submission.status}
+  <div
+  className={`submission-status status-${submission.status.toLowerCase()}`}
+>
+  Status:
+  {submission.status === "Approved"
+    ? " Godkänd"
+    : submission.status === "Rejected"
+    ? " Avvisad"
+    : " Väntar"}
+
 
     {!isCustomer && (
       <div className="submission-actions">
