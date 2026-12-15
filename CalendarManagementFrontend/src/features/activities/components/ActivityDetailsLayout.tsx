@@ -15,6 +15,7 @@ type Props = {
   children: ReactNode;
   activeSection: Section;
   onSectionChange: (section: Section) => void;
+  refreshNotifications: number;
 };
 
 function getStatusIcon(status?: string) {
@@ -44,6 +45,7 @@ export default function ActivityDetailsLayout({
   children,
   activeSection,
   onSectionChange,
+  refreshNotifications,
 }: Props) {
 
 
@@ -84,6 +86,8 @@ const activityId = Number(id);
 const { isCustomer } = useAuth();
 const [informationStatuses, setInformationStatuses] =
   useState<Record<string, string>>({});
+  const [pendingSubmissionCount, setPendingSubmissionCount] =
+  useState(0);
 
 useEffect(() => {
   if (!Number.isInteger(activityId) || activityId <= 0) {
@@ -126,6 +130,36 @@ useEffect(() => {
 
   return () => controller.abort();
 }, [activityId]);
+useEffect(() => {
+  if (!Number.isInteger(activityId) || activityId <= 0) {
+    return;
+  }
+
+  async function loadPendingSubmissions() {
+    try {
+      const response = await fetch(
+        `/api/customer-submissions/${activityId}`
+      );
+
+      if (!response.ok) {
+        return;
+      }
+
+      const submissions = await response.json();
+
+      const pending = submissions.filter(
+        (submission: { status: string }) =>
+          submission.status === "Pending"
+      ).length;
+
+      setPendingSubmissionCount(pending);
+    } catch {
+      setPendingSubmissionCount(0);
+    }
+  }
+
+  void loadPendingSubmissions();
+}, [activityId, refreshNotifications]);
 
   return (
     <>
@@ -161,7 +195,7 @@ useEffect(() => {
                 {section.id === "customer-submissions"
   ? isCustomer
     ? "Information till arrangören"
-    : "Kundinformation"
+    : `${pendingSubmissionCount > 0 ? "🔔 " : ""}Kundinformation`
   : section.label}
               </button>
             ))}

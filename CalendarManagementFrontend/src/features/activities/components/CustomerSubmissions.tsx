@@ -14,7 +14,13 @@ type CustomerSubmission = {
   status: string;
 };
 
-export default function CustomerSubmissions() {
+type Props = {
+  onSubmissionUpdated: () => void;
+};
+
+export default function CustomerSubmissions({
+  onSubmissionUpdated,
+}: Props) {
   const { id } = useParams();
   const { isCustomer } = useAuth();
 
@@ -121,6 +127,7 @@ async function approveSubmission(id: number) {
         : submission
     )
   );
+  onSubmissionUpdated();
 }
 
 async function rejectSubmission(id: number) {
@@ -138,6 +145,7 @@ async function rejectSubmission(id: number) {
         : submission
     )
   );
+  onSubmissionUpdated();
 }
   useEffect(() => {
     async function loadSubmissions() {

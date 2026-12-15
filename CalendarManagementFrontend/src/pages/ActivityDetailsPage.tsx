@@ -20,6 +20,7 @@ function ActivityDetailsPage() {
   const { id } = useParams();
   const [activity, setActivity] = useState<Activity | null>(null);
   const [activeSection, setActiveSection] = useState<Section>("overview");
+  const [refreshNotifications, setRefreshNotifications] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
   const navigate = useNavigate();
   const [isDeleting, setIsDeleting] = useState(false);
@@ -121,9 +122,10 @@ async function handleDeleteActivity() {
   return (
     <>
     <ActivityDetailsLayout
-      activeSection={activeSection}
-      onSectionChange={setActiveSection}
-    >
+  activeSection={activeSection}
+  onSectionChange={setActiveSection}
+  refreshNotifications={refreshNotifications}
+>
       {activeSection === "overview" && (
         <div className="activity-overview">
 
@@ -203,7 +205,13 @@ async function handleDeleteActivity() {
       {activeSection === "other" && <OtherInformation activityId={activity.id} />}
 
       {/* --------------- Kundinskickningar i sidomenyn ---------------- */}
-      {activeSection === "customer-submissions" && <CustomerSubmissions />}
+      {activeSection === "customer-submissions" && (
+  <CustomerSubmissions
+    onSubmissionUpdated={() =>
+      setRefreshNotifications(previous => previous + 1)
+    }
+  />
+)}
 
     </ActivityDetailsLayout>
 
