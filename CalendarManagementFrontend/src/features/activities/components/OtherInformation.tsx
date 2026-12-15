@@ -17,8 +17,7 @@ export default function OtherInformation({ activityId }: Props) {
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
-  // NY: det kunden har skrivit via kundlänken (bara läsa här)
-  const [customerNotes, setCustomerNotes] = useState("");
+  const [savedText, setSavedText] = useState("");
 
   const url = `/api/activities/${activityId}/information-fields/${encodeURIComponent("Övrigt")}`;
 
@@ -41,14 +40,12 @@ export default function OtherInformation({ activityId }: Props) {
         const fields: InformationField[] = await response.json();
 
         if (!controller.signal.aborted) {
-          setText(
-            fields.find(f => f.fieldKey === "extraNotes")?.value ?? ""
-          );
-          // NY
-          setCustomerNotes(
-            fields.find(f => f.fieldKey === "customerNotes")?.value ?? ""
-          );
-        }
+  const value =
+    fields.find(f => f.fieldKey === "extraNotes")?.value ?? "";
+
+  setText(value);
+  setSavedText(value);
+}
       } catch {
         if (!controller.signal.aborted) {
           setError("Kunde inte hämta informationen.");
@@ -88,6 +85,7 @@ export default function OtherInformation({ activityId }: Props) {
 
       const result: InformationField = await response.json();
       setText(result.value);
+      setSavedText(result.value);
       setDirty(false);
       setSaved(true);
     } catch {
@@ -112,18 +110,16 @@ return (
       <p>Laddar information...</p>
     ) : (
       <>
-        {/* NY: Kundens anteckningar – skrivs av kunden via kundlänken */}
-        <div className="other-information-customer">
-          <h3>Kundens anteckningar</h3>
-          {customerNotes ? (
-            <p className="other-information-customer-text">{customerNotes}</p>
-          ) : (
-            <p className="other-information-customer-empty">
-              Kunden har inte skrivit något ännu.
-            </p>
-          )}
-        </div>
-
+      {savedText ? (
+  <div className="saved-information">
+    <h3>Sparad information</h3>
+    <p>{savedText}</p>
+  </div>
+) : (
+  <div className="saved-information-empty">
+    Ingen information sparad än
+  </div>
+)}
         <div className="other-information-field">
           <label htmlFor="extra-notes">Anteckningar</label>
 
