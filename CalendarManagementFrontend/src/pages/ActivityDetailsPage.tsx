@@ -13,6 +13,7 @@ import type { Activity } from "../features/activities/services/activityService";
 import CreateActivityForm from "../features/activities/components/CreateActivityForm";
 import { deleteActivity } from "../features/activities/services/activityService";
 import OtherInformation from "../features/activities/components/OtherInformation";
+import CustomerLinkSection from "../features/activities/components/CustomerLinkSection";
 
 
 function ActivityDetailsPage() {
@@ -191,6 +192,8 @@ async function handleDeleteActivity() {
               </p>
             </div>
           </div>
+          {/* Kundlänk – bara för Admin */}                         
+          {isAdmin && <CustomerLinkSection activityId={activity.id} />} 
         </div>
       )}
       {/* --------------- Bilagor i sidomenyn ---------------- */}
@@ -225,3 +228,4 @@ async function handleDeleteActivity() {
 }
 
 export default ActivityDetailsPage;
+

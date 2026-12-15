@@ -1,0 +1,81 @@
+/* Kundlänk – använder färgerna från theme.css */
+.customer-link {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--uv-card);
+  border: 1px solid var(--uv-border);
+  border-radius: 12px;
+}
+
+.customer-link h3 {
+  margin: 0 0 6px;
+  color: var(--uv-primary);
+}
+
+.customer-link-help,
+.customer-link-expires,
+.customer-link-loading {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--uv-text-secondary);
+}
+
+.customer-link-url {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  background: var(--uv-input);
+  color: var(--uv-text);
+  border: 1px solid var(--uv-border);
+  border-radius: 7px;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+/* Knappar bredvid varandra, under varandra på smal skärm */
+.customer-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.customer-link-secondary,
+.customer-link-danger {
+  padding: 11px 20px;
+  background: transparent;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.customer-link-secondary {
+  color: var(--uv-text);
+  border: 1px solid var(--uv-border);
+}
+
+.customer-link-secondary:hover:not(:disabled) {
+  background: var(--uv-hover);
+}
+
+.customer-link-danger {
+  color: var(--uv-error);
+  border: 1px solid var(--uv-error);
+}
+
+.customer-link-danger:hover:not(:disabled) {
+  background: rgba(220, 53, 69, 0.12);
+}
+
+.customer-link-secondary:disabled,
+.customer-link-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.customer-link-error {
+  margin: 12px 0 0;
+  color: var(--uv-error);
+}
