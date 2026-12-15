@@ -28,6 +28,12 @@ export interface CreatePersonRequest {
   password?: string;
 }
 
+// Ändra en person. email skickas bara för personal.
+export interface UpdatePersonRequest {
+  name: string;
+  email?: string;
+}
+
 export interface ResetPasswordResult {
   temporaryPassword: string;
 }

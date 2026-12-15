@@ -76,9 +76,10 @@ var allowedOrigins = builder.Configuration
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
-        policy.WithOrigins(allowedOrigins)
+        policy.WithOrigins(allowedOrigins) // uttryckliga origins krävs för AllowCredentials
               .AllowAnyHeader()
-              .AllowAnyMethod());
+              .AllowAnyMethod()
+              .AllowCredentials()); // låter webbläsaren skicka inloggningscookien till ett annat origin
 });
 
 builder.Services.AddAntiforgery(options =>
@@ -88,6 +89,9 @@ builder.Services.AddAntiforgery(options =>
 
 // Inloggning och roller
 builder.Services.AddIdentityAuth();
+
+// Begränsar antal inloggningsförsök per IP-adress
+builder.Services.AddLoginRateLimiting();
 
 var app = builder.Build();
 
@@ -136,6 +140,7 @@ else
 }
 
 app.UseCors("Frontend");
+app.UseRateLimiter();    // 429 vid för många inloggningsförsök (efter CORS så att felet når frontend)
 app.UseAuthentication(); // 1. vem är du? (läser cookien)
 app.UseAuthorization();  // 2. får du göra det här? (kollar roller)
 app.UseAntiforgery();    // 3. skydd för filuppladdning (efter inloggningen)

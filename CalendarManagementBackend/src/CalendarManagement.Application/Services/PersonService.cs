@@ -96,6 +96,92 @@ public class PersonService(IPersonRepository repository, IAccountService account
         return newPassword is null ? null : new ResetPasswordResult(newPassword);
     }
 
+    public async Task<PersonDto?> UpdateAsync(int id, UpdatePersonRequest request, CancellationToken ct = default)
+    {
+        var person = await repository.GetByIdAsync(id, ct);
+        if (person is null)
+        {
+            return null; // 404
+        }
+
+        ValidateUpdate(request, person.IsStaff);
+
+        var name = request.Name.Trim();
+
+        // 1. Personal: uppdatera kontot först. Används e-posten redan -> 400, inget sparas.
+        if (person.AppUserId is not null)
+        {
+            var errors = await accounts.UpdateAsync(person.AppUserId, request.Email!.Trim(), name, ct);
+            if (errors.Count > 0)
+            {
+                throw new RequestValidationException(errors);
+            }
+        }
+
+        // 2. Spara namnet på personen
+        person.Name = name;
+        await repository.UpdateAsync(person, ct);
+
+        var staffAccounts = person.AppUserId is null
+            ? []
+            : await accounts.GetManyAsync([person.AppUserId], ct);
+
+        return ToDto(person, staffAccounts);
+    }
+
+    public async Task<bool> DeleteAsync(int id, string? currentUserId, CancellationToken ct = default)
+    {
+        var person = await repository.GetByIdAsync(id, ct);
+        if (person is null)
+        {
+            return false; // 404
+        }
+
+        // Admin får inte ta bort sig själv – då kan ingen logga in som admin längre
+        if (person.AppUserId is not null && person.AppUserId == currentUserId)
+        {
+            throw new RequestValidationException(new Dictionary<string, string[]>
+            {
+                ["person"] = ["Du kan inte ta bort ditt eget konto."]
+            });
+        }
+
+        // 1. Ta bort kontot först, så att personen inte kan logga in längre.
+        //    Skulle steg 2 misslyckas blir personen bara en gäst (inget konto kvar).
+        if (person.AppUserId is not null)
+        {
+            await accounts.DeleteAsync(person.AppUserId, ct);
+        }
+
+        // 2. Ta bort personen (aktiviteterna blir "saknar ansvarig")
+        return await repository.DeleteAsync(id, ct);
+    }
+
+    private static void ValidateUpdate(UpdatePersonRequest request, bool isStaff)
+    {
+        var errors = new Dictionary<string, string[]>();
+
+        if (string.IsNullOrWhiteSpace(request.Name))
+        {
+            errors["name"] = ["Namn måste fyllas i."];
+        }
+        else if (request.Name.Trim().Length > NameMaxLength)
+        {
+            errors["name"] = [$"Namn får vara högst {NameMaxLength} tecken."];
+        }
+
+        // Bara personal har e-post (gästens e-post ignoreras)
+        if (isStaff && string.IsNullOrWhiteSpace(request.Email))
+        {
+            errors["email"] = ["E-post måste fyllas i för personal."];
+        }
+
+        if (errors.Count > 0)
+        {
+            throw new RequestValidationException(errors);
+        }
+    }
+
     private static void Validate(CreatePersonRequest request)
     {
         var errors = new Dictionary<string, string[]>();
@@ -119,7 +205,7 @@ public class PersonService(IPersonRepository repository, IAccountService account
 
             if (request.Role is not (Roles.Admin or Roles.Employee or Roles.Customer))
             {
-                 errors["role"] = ["Roll måste vara Admin, Employee eller Customer."];
+                errors["role"] = ["Roll måste vara Admin, Employee eller Customer."];
             }
 
             if (string.IsNullOrWhiteSpace(request.Password))

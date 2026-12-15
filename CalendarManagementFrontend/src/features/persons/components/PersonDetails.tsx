@@ -5,9 +5,12 @@ import "./PersonDetails.css";
 interface PersonDetailsProps {
   person: Person;
   onResetPassword: () => Promise<string>;
+  onEdit: () => void;
+  // Skickas inte in för ditt eget konto – då visas ingen Ta bort-knapp
+  onDelete?: () => void;
 }
 
-export function PersonDetails({ person, onResetPassword }: PersonDetailsProps) {
+export function PersonDetails({ person, onResetPassword, onEdit, onDelete }: PersonDetailsProps) {
   // Det nya lösenordet. Finns bara i minnet tills rutan stängs – visas EN gång.
   const [newPassword, setNewPassword] = useState<string | null>(null);
   const [isResetting, setIsResetting] = useState(false);
@@ -83,16 +86,28 @@ export function PersonDetails({ person, onResetPassword }: PersonDetailsProps) {
         </div>
       )}
 
-      {person.isStaff && !newPassword && (
+      {!newPassword && (
         <div className="modal-actions">
-          <button
-            type="button"
-            className="modal-button modal-button-primary"
-            onClick={handleReset}
-            disabled={isResetting}
-          >
-            {isResetting ? "Återställer..." : "Återställ lösenord"}
+          <button type="button" className="modal-button modal-button-primary" onClick={onEdit}>
+            Uppdatera
           </button>
+
+          {person.isStaff && (
+            <button
+              type="button"
+              className="modal-button"
+              onClick={handleReset}
+              disabled={isResetting}
+            >
+              {isResetting ? "Återställer..." : "Återställ lösenord"}
+            </button>
+          )}
+
+          {onDelete && (
+            <button type="button" className="modal-button modal-button-danger" onClick={onDelete}>
+              Ta bort
+            </button>
+          )}
         </div>
       )}
     </>

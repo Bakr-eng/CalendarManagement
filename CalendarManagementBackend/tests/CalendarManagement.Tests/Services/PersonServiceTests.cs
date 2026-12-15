@@ -214,4 +214,145 @@ public class PersonServiceTests
         Assert.NotNull(result);
         Assert.Equal("NewPassword123!", result.TemporaryPassword);
     }
+
+
+    // ---------updateAsync tests---------
+
+    [Fact]
+    public async Task UpdateAsync_PersonDoesNotExist_ReturnsNull()
+    {
+        // Arrange
+        SetupPerson(null);
+
+        // Act
+        var result = await _service.UpdateAsync(999, new UpdatePersonRequest("Anna"));
+
+        // Assert
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_EmptyName_ThrowsValidationException()
+    {
+        // Arrange
+        SetupPerson(new Person { Id = 1, Name = "Anna" });
+
+        // Act + Assert
+        var exception = await Assert.ThrowsAsync<RequestValidationException>(
+            () => _service.UpdateAsync(1, new UpdatePersonRequest("  ")));
+
+        Assert.True(exception.Errors.ContainsKey("name"));
+        _repositoryMock.Verify(r => r.UpdateAsync(It.IsAny<Person>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+  
+
+    [Fact]
+    public async Task UpdateAsync_StaffEmailAlreadyUsed_ThrowsValidationExceptionAndSavesNothing()
+    {
+        // Arrange
+        SetupPerson(new Person { Id = 1, Name = "Anna", AppUserId = "user-1" });
+
+        _accountServiceMock
+            .Setup(a => a.UpdateAsync("user-1", "upptagen@test.se", "Anna", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, string[]>
+            {
+                ["email"] = ["E-posten används redan av ett annat konto."]
+            });
+
+        // Act + Assert
+        var exception = await Assert.ThrowsAsync<RequestValidationException>(
+            () => _service.UpdateAsync(1, new UpdatePersonRequest("Anna", "upptagen@test.se")));
+
+        Assert.True(exception.Errors.ContainsKey("email"));
+        _repositoryMock.Verify(r => r.UpdateAsync(It.IsAny<Person>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_Staff_UpdatesAccountAndPerson()
+    {
+        // Arrange
+        var person = new Person { Id = 1, Name = "Anna", AppUserId = "user-1" };
+        SetupPerson(person);
+        SetupNoAccounts();
+
+        _accountServiceMock
+            .Setup(a => a.UpdateAsync("user-1", "ny@test.se", "Anna Svensson", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, string[]>());
+
+        // Act
+        var result = await _service.UpdateAsync(1, new UpdatePersonRequest("Anna Svensson", " ny@test.se "));
+
+        // Assert
+        Assert.NotNull(result);
+        _accountServiceMock.Verify(
+            a => a.UpdateAsync("user-1", "ny@test.se", "Anna Svensson", It.IsAny<CancellationToken>()),
+            Times.Once);
+        _repositoryMock.Verify(r => r.UpdateAsync(person, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    // -------deleteAsync tests--------
+
+    [Fact]
+    public async Task DeleteAsync_PersonDoesNotExist_ReturnsFalse()
+    {
+        // Arrange
+        SetupPerson(null);
+
+        // Act
+        var result = await _service.DeleteAsync(999, currentUserId: "admin-1");
+
+        // Assert
+        Assert.False(result);
+        _repositoryMock.Verify(r => r.DeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_OwnAccount_ThrowsValidationException()
+    {
+        // Arrange
+        SetupPerson(new Person { Id = 1, Name = "Admin", AppUserId = "admin-1" });
+
+        // Act + Assert
+        var exception = await Assert.ThrowsAsync<RequestValidationException>(
+            () => _service.DeleteAsync(1, currentUserId: "admin-1"));
+
+        Assert.True(exception.Errors.ContainsKey("person"));
+        _accountServiceMock.Verify(a => a.DeleteAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        _repositoryMock.Verify(r => r.DeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_Staff_DeletesAccountAndPerson()
+    {
+        // Arrange
+        SetupPerson(new Person { Id = 1, Name = "Anna", AppUserId = "user-1" });
+        _repositoryMock.Setup(r => r.DeleteAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        // Act
+        var result = await _service.DeleteAsync(1, currentUserId: "admin-1");
+
+        // Assert
+        Assert.True(result);
+        _accountServiceMock.Verify(a => a.DeleteAsync("user-1", It.IsAny<CancellationToken>()), Times.Once);
+        _repositoryMock.Verify(r => r.DeleteAsync(1, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+   
+
+    // ---------- Hjälpmetoder ----------
+
+    private void SetupPerson(Person? person)
+    {
+        _repositoryMock
+            .Setup(r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(person);
+    }
+
+    private void SetupNoAccounts()
+    {
+        _accountServiceMock
+            .Setup(a => a.GetManyAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, AccountInfo>());
+    }
 }
