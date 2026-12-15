@@ -46,7 +46,9 @@ public static class AuthEndpoints
             }
 
             return Results.Ok(await ToDtoAsync(user, userManager));
-        }).AllowAnonymous(); // man måste kunna logga in utan att vara inloggad
+        })
+        .AllowAnonymous() // man måste kunna logga in utan att vara inloggad
+        .RequireRateLimiting(RateLimitingExtensions.LoginPolicy); // max 10 försök per minut och IP
 
         group.MapPost("/logout", async (SignInManager<AppUser> signInManager) =>
         {
