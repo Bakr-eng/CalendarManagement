@@ -1,4 +1,3 @@
-
 .other-information {
   width: 100%;
   max-width: 900px;
@@ -120,4 +119,35 @@
   .other-information-actions {
     justify-content: flex-end;
   }
+}
+
+/* NY: Kundens anteckningar (bara läsa) */
+.other-information-customer {
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  background: var(--uv-primary-soft);
+  border: 1px solid var(--uv-border);
+  border-left: 4px solid var(--uv-primary);
+  border-radius: 9px;
+  text-align: left;
+}
+
+.other-information-customer h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--uv-primary);
+}
+
+.other-information-customer-text {
+  margin: 0;
+  color: var(--uv-text);
+  line-height: 1.6;
+  white-space: pre-wrap; /* radbrytningar visas som kunden skrev */
+  overflow-wrap: anywhere;
+}
+
+.other-information-customer-empty {
+  margin: 0;
+  color: var(--uv-text-secondary);
+  font-size: 14px;
 }

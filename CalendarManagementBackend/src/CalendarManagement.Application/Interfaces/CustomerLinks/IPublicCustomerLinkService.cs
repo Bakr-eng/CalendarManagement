@@ -10,6 +10,11 @@ public interface IPublicCustomerLinkService
 
     Task<bool> SaveNotesAsync(string token, SaveCustomerNotesRequest request, CancellationToken ct = default);
 
+    Task<PublicSubmissionFormDto?> GetSubmissionFormAsync(string token, CancellationToken ct = default);
+
+    Task<List<PublicSubmissionDto>?> SubmitSectionAsync(
+        string token, SubmitSectionRequest request, CancellationToken ct = default);
+
     Task<AttachmentDto?> UploadImageAsync(
         string token, string fileName, long fileSize, Stream content, CancellationToken ct = default);
 }

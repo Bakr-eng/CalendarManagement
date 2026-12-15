@@ -32,6 +32,22 @@ public static class PublicCustomerLinkEndpoints
             return saved ? Results.NoContent() : Results.NotFound();
         });
 
+        group.MapGet("/submissions", async (string token, IPublicCustomerLinkService service, CancellationToken ct) =>
+        {
+            var form = await service.GetSubmissionFormAsync(token, ct);
+            return form is null ? Results.NotFound() : Results.Ok(form);
+        });
+
+        group.MapPost("/submissions", async (
+            string token,
+            SubmitSectionRequest request,
+            IPublicCustomerLinkService service,
+            CancellationToken ct) =>
+        {
+            var created = await service.SubmitSectionAsync(token, request, ct);
+            return created is null ? Results.NotFound() : Results.Ok(created);
+        });
+
         // POST – ladda upp en bild
         group.MapPost("/images", async (
             string token,
