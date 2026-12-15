@@ -99,6 +99,39 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                     b.ToTable("ActivityAttachments");
                 });
 
+            modelBuilder.Entity("CalendarManagement.Domain.Entities.ActivityCustomerLink", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId")
+                        .IsUnique();
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.ToTable("ActivityCustomerLinks");
+                });
+
             modelBuilder.Entity("CalendarManagement.Domain.Entities.ActivityInformationField", b =>
                 {
                     b.Property<int>("Id")
@@ -540,6 +573,15 @@ namespace CalendarManagement.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("ActivityId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CalendarManagement.Domain.Entities.ActivityCustomerLink", b =>
+                {
+                    b.HasOne("CalendarManagement.Domain.Entities.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

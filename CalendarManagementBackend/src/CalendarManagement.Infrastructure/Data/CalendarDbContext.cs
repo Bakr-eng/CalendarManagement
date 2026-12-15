@@ -15,6 +15,7 @@ public class CalendarDbContext(DbContextOptions<CalendarDbContext> options) : Id
     public DbSet<ActivityInformationField> ActivityInformationFields => Set<ActivityInformationField>();
     public DbSet<SavedInformationEntry> SavedInformationEntries => Set<SavedInformationEntry>();
     public DbSet<CustomerSubmission> CustomerSubmissions => Set<CustomerSubmission>();
+    public DbSet<ActivityCustomerLink> ActivityCustomerLinks => Set<ActivityCustomerLink>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
