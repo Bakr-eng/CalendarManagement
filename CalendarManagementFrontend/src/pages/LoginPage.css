@@ -1,0 +1,265 @@
+
+/* Hela inloggningssidan */
+.uv-login-page {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: var(--uv-bg);
+}
+
+
+/* Centrerat inloggningskort */
+.uv-login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 46px 36px 38px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+
+  background: #1c211e;
+  border: 1px solid #536b3d;
+  border-radius: 20px;
+
+  box-shadow:
+    0 20px 65px rgba(0, 0, 0, 0.3),
+    0 0 40px rgba(90, 130, 55, 0.05);
+}
+
+/* Tillfällig plats för loggan */
+.uv-login-logo {
+  width: 100%;
+  min-height: 120px;
+  margin: 0 auto 12px;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  text-align: center;
+}
+
+.uv-login-logo h1 {
+  margin: 0;
+  color: #a4ca65;
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: 0.055em;
+  line-height: 1.2;
+}
+
+.uv-login-logo span {
+  color: #a4ca65;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+}
+
+/* Formulärfält */
+.uv-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uv-login-field label {
+  color: var(--uv-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.uv-login-field input {
+  width: 100%;
+  height: 54px;
+  padding: 0 15px;
+  box-sizing: border-box;
+
+  background: #242e26;
+  border: 1px solid #536a49;
+  border-radius: 10px;
+
+  color: var(--uv-text);
+  font-family: inherit;
+  font-size: 14px;
+  color-scheme: dark;
+  outline: none;
+
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.uv-login-field input::placeholder {
+  color: #879183;
+}
+
+.uv-login-field input:focus {
+  border-color: var(--uv-primary);
+  box-shadow: 0 0 0 2px var(--uv-primary-soft);
+}
+
+/* Lösenord och ögonikon */
+.uv-login-password {
+  position: relative;
+}
+
+.uv-login-password input {
+  padding-right: 50px;
+}
+
+.uv-login-eye {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #a7be90;
+  cursor: pointer;
+}
+
+.uv-login-eye:hover {
+  color: var(--uv-primary);
+}
+
+/* Inloggningsknappen */
+.uv-login-submit {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 5px;
+
+  background: var(--uv-primary);
+  border: 1px solid var(--uv-primary);
+  border-radius: 10px;
+
+  color: #172010;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.uv-login-submit:hover:not(:disabled) {
+  background: var(--uv-primary-hover);
+}
+
+.uv-login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.uv-login-error {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #874343;
+  border-radius: 8px;
+  background: rgba(190, 60, 60, 0.1);
+  color: #f08a8a;
+  font-size: 13px;
+}
+
+/* Mobilanpassning */
+@media (max-width: 480px) {
+  .uv-login-page {
+    padding: 16px;
+  }
+
+  .uv-login-card {
+    padding: 32px 22px;
+    border-radius: 16px;
+  }
+
+  .uv-login-logo {
+    min-height: 95px;
+    margin-bottom: 10px;
+  }
+
+  .uv-login-logo h1 {
+    font-size: 21px;
+  }
+  .uv-login-card {
+  min-height: auto;
+  padding: 32px 22px;
+}
+}
+
+/* mörk bakgrund för sparade inloggningsuppgifter */
+.uv-login-field input:autofill,
+.uv-login-field input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #242e26 inset !important;
+  box-shadow: 0 0 0 1000px #242e26 inset !important;
+  -webkit-text-fill-color: #f0f3ed !important;
+  caret-color: #f0f3ed;
+}
+
+
+/* Diskret grön bakgrundsglöd */
+.uv-login-page {
+background:
+  radial-gradient(
+    ellipse at 50% 50%,
+    rgba(110, 150, 70, 0.065),
+    transparent 42%
+  ),
+  radial-gradient(
+    ellipse at 5% 10%,
+    rgba(90, 130, 55, 0.055),
+    transparent 38%
+  ),
+  radial-gradient(
+    ellipse at 95% 90%,
+    rgba(90, 130, 55, 0.045),
+    transparent 38%
+  ),
+  var(--uv-bg);
+}
+
+/* Mjuk övergång på inloggningskortet */
+.uv-login-card {
+  animation: uvLoginAppear 0.5s ease-out both;
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Subtil glöd vid hover */
+.uv-login-card:hover {
+  border-color: #69844d;
+
+  box-shadow:
+    0 20px 65px rgba(0, 0, 0, 0.3),
+    0 0 35px rgba(145, 199, 68, 0.09);
+}
+
+/* Animation när sidan öppnas */
+@keyframes uvLoginAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

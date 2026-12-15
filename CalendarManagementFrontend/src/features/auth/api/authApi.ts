@@ -9,19 +9,28 @@ export async function login(email: string, password: string): Promise<CurrentUse
     body: JSON.stringify({ email, password }),
   });
 
-  if (!response.ok) {
-    // Backend skickar t.ex. { "detail": "Fel e-post eller lösenord." }
-    let message = "Kunde inte logga in.";
+ 
+if (!response.ok) {
+  let message = "Kunde inte logga in.";
+
+  if (response.status === 429) {
+    message = "För många inloggningsförsök. Försök igen lite senare.";
+  } else {
     try {
       const problem: { detail?: string } = await response.json();
-      if (problem.detail) message = problem.detail;
+
+      if (problem.detail) {
+        message = problem.detail;
+      }
     } catch {
-      // svaret var inte JSON – använd standardtexten
+      // Om svaret inte är JSON används standardtexten.
     }
-    throw new Error(message);
   }
 
-  return response.json();
+  throw new Error(message);
+}
+
+return response.json();
 }
 
 // Loggar ut. Backend tar bort cookien.
