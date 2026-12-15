@@ -1,10 +1,11 @@
-import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { getActivityTypeLabel } from "../features/activities/activityTypeLabels";
 import {getPublicActivity, InvalidLinkError, saveCustomerNotes, uploadCustomerImage,
   type PublicActivity,
   type UploadedImage,
 } from "../features/customerLink/api/publicCustomerLinkApi";
+import CustomerSectionForms from "../features/customerLink/components/CustomerSectionForms"; 
 import "./CustomerSubmitPage.css";
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10 MB – samma som backend
@@ -29,6 +30,8 @@ function CustomerSubmitPage() {
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [imageErrors, setImageErrors] = useState<string[]>([]);
+
+  const handleInvalidLink = useCallback(() => setIsInvalidLink(true), []);
 
   useEffect(() => {
     let ignore = false;
@@ -156,6 +159,8 @@ function CustomerSubmitPage() {
         </dl>
         <p className="submit-muted">Länken gäller till {formatUtc(activity.expiresAtUtc)}.</p>
       </section>
+
+      <CustomerSectionForms token={token} onInvalidLink={handleInvalidLink} />
 
       {/* ---------- Anteckningar ---------- */}
       <section className="submit-card">

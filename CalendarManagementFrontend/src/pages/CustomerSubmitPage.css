@@ -148,3 +148,113 @@
     align-items: stretch;
   }
 }
+
+.submit-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.submit-tab {
+  padding: 8px 14px;
+  background: transparent;
+  color: var(--uv-text);
+  border: 1px solid var(--uv-border);
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.submit-tab:hover {
+  background: var(--uv-hover);
+}
+
+.submit-tab.is-active {
+  background: var(--uv-primary-soft);
+  color: var(--uv-primary);
+  border-color: var(--uv-primary);
+  font-weight: 600;
+}
+
+.submit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.submit-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--uv-text);
+}
+
+.submit-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background: var(--uv-input);
+  color: var(--uv-text);
+  border: 1px solid var(--uv-border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.submit-field input:focus {
+  outline: 2px solid var(--uv-primary);
+  outline-offset: 1px;
+}
+
+/* Det kunden redan skickat */
+.submit-sent-title {
+  margin: 24px 0 0;
+  font-size: 16px;
+  color: var(--uv-text);
+}
+
+.submit-sent {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.submit-sent li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--uv-border);
+  overflow-wrap: anywhere;
+}
+
+.submit-sent-label {
+  color: var(--uv-text-secondary);
+  font-size: 13px;
+}
+
+.submit-badge {
+  flex-shrink: 0;
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.submit-badge.is-pending {
+  color: var(--uv-warning);
+  border: 1px solid var(--uv-warning);
+}
+
+.submit-badge.is-approved {
+  color: var(--uv-success);
+  border: 1px solid var(--uv-success);
+}
+
+.submit-badge.is-rejected {
+  color: var(--uv-error);
+  border: 1px solid var(--uv-error);
+}
