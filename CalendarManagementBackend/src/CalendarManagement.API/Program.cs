@@ -69,6 +69,11 @@ builder.Services.AddScoped<ISavedInformationService, SavedInformationService>();
 builder.Services.AddScoped<ICustomerSubmissionRepository, CustomerSubmissionRepository>();
 builder.Services.AddScoped<ICustomerSubmissionService, CustomerSubmissionService>();
 
+// Kundlänkar                                                                   
+builder.Services.AddScoped<ICustomerLinkRepository, CustomerLinkRepository>();  
+builder.Services.AddScoped<ICustomerLinkService, CustomerLinkService>();        
+builder.Services.AddSingleton(TimeProvider.System); // "klockan", byts i tester  ←
+
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>() ?? [];
@@ -169,6 +174,7 @@ app.MapAttachmentEndpoints();
 app.MapAuthEndpoints();
 app.MapSavedInformationEndpoints();
 app.MapCustomerSubmissionEndpoints();
+app.MapCustomerLinkEndpoints();
 
 
 // ---------- Start ----------
