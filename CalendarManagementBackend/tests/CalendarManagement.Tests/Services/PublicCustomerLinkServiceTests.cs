@@ -3,6 +3,7 @@ using CalendarManagement.Application.Exceptions;
 using CalendarManagement.Application.Interfaces;
 using CalendarManagement.Application.Services;
 using CalendarManagement.Domain.Entities;
+using CalendarManagement.Domain.Enums;
 using Moq;
 
 namespace CalendarManagement.Tests.Services;
@@ -16,6 +17,7 @@ public class PublicCustomerLinkServiceTests
     private readonly Mock<IActivityRepository> _activityRepositoryMock = new();
     private readonly Mock<IInformationFieldService> _informationFieldsMock = new();
     private readonly Mock<IAttachmentService> _attachmentsMock = new();
+    private readonly Mock<ICustomerSubmissionRepository> _submissionsMock = new();
     private readonly PublicCustomerLinkService _service;
 
     public PublicCustomerLinkServiceTests()
@@ -25,7 +27,20 @@ public class PublicCustomerLinkServiceTests
             _activityRepositoryMock.Object,
             _informationFieldsMock.Object,
             _attachmentsMock.Object,
+            _submissionsMock.Object,
             new FixedTimeProvider(Now));
+
+        // Sektionerna kunden får föreslå (en förenklad lista för testerna)
+        _informationFieldsMock
+            .Setup(s => s.GetCustomerSections())
+            .Returns(new List<InformationSectionDefinitionDto>
+            {
+                new("Hotell", new List<InformationFieldDefinitionDto>
+                {
+                    new("hotelName", "Hotellnamn"),
+                    new("checkInTime", "Incheckningstid")
+                })
+            });
     }
 
     // ---------- Länken ----------
@@ -189,6 +204,70 @@ public class PublicCustomerLinkServiceTests
         Assert.Equal("scen.png", result.FileName);
     }
 
+    // ---------- Förslag (Hotell, Resa, Teknik ...) ----------
+
+    [Fact]
+    public async Task SubmitSectionAsync_ExpiredLink_ReturnsNullAndSavesNothing()
+    {
+        // Arrange
+        SetupLink(Link(expiresAtUtc: Now.AddDays(-1)));
+
+        // Act
+        var result = await _service.SubmitSectionAsync(
+            ValidToken, new SubmitSectionRequest("Hotell", new() { ["hotelName"] = "Stadshotellet" }));
+
+        // Assert
+        Assert.Null(result);
+        VerifyNoSubmissionSaved();
+    }
+
+    [Fact]
+    public async Task SubmitSectionAsync_UnknownSection_ThrowsValidationException()
+    {
+        // Arrange
+        SetupLink(Link(expiresAtUtc: Now.AddDays(3)));
+
+        // Act + Assert
+        var exception = await Assert.ThrowsAsync<RequestValidationException>(() =>
+            _service.SubmitSectionAsync(
+                ValidToken, new SubmitSectionRequest("Övrigt", new() { ["extraNotes"] = "Hej" })));
+
+        Assert.True(exception.Errors.ContainsKey("section"));
+        VerifyNoSubmissionSaved();
+    }
+
+   
+
+    
+
+    [Fact]
+    public async Task SubmitSectionAsync_ValidValues_SavesPendingSubmissions()
+    {
+        // Arrange
+        SetupLink(Link(expiresAtUtc: Now.AddDays(3)));
+
+        var request = new SubmitSectionRequest("hotell", new()
+        {
+            ["hotelName"] = " Stadshotellet ",
+            ["checkInTime"] = "15:00",
+        });
+
+        // Act
+        var result = await _service.SubmitSectionAsync(ValidToken, request);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(2, result.Count);
+        Assert.All(result, s => Assert.Equal(SubmissionStatus.Pending, s.Status));
+        Assert.Contains(result, s => s.Label == "Hotellnamn" && s.Value == "Stadshotellet");
+
+        _submissionsMock.Verify(r => r.AddAsync(
+            It.Is<CustomerSubmission>(s =>
+                s.ActivityId == 1 && s.Section == "Hotell" && s.Status == SubmissionStatus.Pending),
+            It.IsAny<CancellationToken>()), Times.Exactly(2));
+        _submissionsMock.Verify(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     // ---------- Hjälpmetoder ----------
 
     private static ActivityCustomerLink Link(DateTime expiresAtUtc) =>
@@ -206,6 +285,12 @@ public class PublicCustomerLinkServiceTests
         _attachmentsMock.Verify(a => a.UploadAsync(
             It.IsAny<int>(), It.IsAny<string>(), It.IsAny<long>(),
             It.IsAny<Stream>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private void VerifyNoSubmissionSaved()
+    {
+        _submissionsMock.Verify(
+            r => r.AddAsync(It.IsAny<CustomerSubmission>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private class FixedTimeProvider(DateTime utcNow) : TimeProvider
