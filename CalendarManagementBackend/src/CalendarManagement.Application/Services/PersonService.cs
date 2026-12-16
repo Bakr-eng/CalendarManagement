@@ -203,9 +203,9 @@ public class PersonService(IPersonRepository repository, IAccountService account
                 errors["email"] = ["E-post måste fyllas i för personal."];
             }
 
-            if (request.Role is not (Roles.Admin or Roles.Employee or Roles.Customer))
+            if (request.Role is not (Roles.Admin or Roles.Employee))
             {
-                errors["role"] = ["Roll måste vara Admin, Employee eller Customer."];
+                errors["role"] = ["Roll måste vara Admin eller Employee."];
             }
 
             if (string.IsNullOrWhiteSpace(request.Password))
