@@ -22,7 +22,7 @@ const navItems: NavItem[] = [
 function AppLayout() {
   const [isOpen, setIsOpen] = useState(false);
   const isMobile = useMediaQuery(MOBILE_QUERY);
-  const { user, isAdmin, isCustomer, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -48,13 +48,7 @@ function AppLayout() {
         {isOpen && (
           <nav id="sidebar-nav" className="sidebar-nav" aria-label="Huvudmeny">
             {navItems
-              .filter((item) => {
-  if (isCustomer) {
-    return item.to === "/" || item.to === "/calendar";
-  }
-
-  return !item.adminOnly || isAdmin;
-})
+              .filter((item) => !item.adminOnly || isAdmin)
               .map((item) => (
               <NavLink
                 key={item.to}

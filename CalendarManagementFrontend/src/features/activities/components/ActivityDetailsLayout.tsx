@@ -8,7 +8,6 @@ import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import ActivityOverviewSections from "./ActivityOverviewSections";
 import ActivityAttachments from "./ActivityAttachments";
-import { useAuth } from "../../auth/authContext";
 
 
 type Props = {
@@ -83,7 +82,6 @@ async function fetchInformationStatus(
 
 const { id } = useParams();
 const activityId = Number(id);
-const { isCustomer } = useAuth();
 const [informationStatuses, setInformationStatuses] =
   useState<Record<string, string>>({});
   const [pendingSubmissionCount, setPendingSubmissionCount] =
@@ -174,13 +172,7 @@ useEffect(() => {
           <h2>Aktivitet</h2>
 
           <nav aria-label="Aktivitetsmeny">
-            {sections
-  .filter(
-    (section) =>
-      !isCustomer ||
-      section.id === "customer-submissions"
-  )
-  .map((section) => (
+            {sections.map(section => (
               <button
                 key={section.id}
                 type="button"
@@ -193,10 +185,8 @@ useEffect(() => {
                 {/* Bara sektioner med checklista har en statusprick */}
                {informationSections[section.id] && getStatusIcon(informationStatuses[section.id])}
                 {section.id === "customer-submissions"
-  ? isCustomer
-    ? "Information till arrangören"
-    : `${pendingSubmissionCount > 0 ? "🔔 " : ""}Kundinformation`
-  : section.label}
+                ? `${pendingSubmissionCount > 0 ? "🔔 " : ""}Kundinformation`
+                : section.label}
               </button>
             ))}
           </nav>
