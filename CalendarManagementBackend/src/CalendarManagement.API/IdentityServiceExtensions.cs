@@ -40,7 +40,7 @@ public static class IdentityServiceExtensions
             options.Cookie.Name = "CalendarManagement.Auth";
             options.Cookie.HttpOnly = true;                 // JavaScript kan inte läsa cookien
             options.Cookie.SameSite = SameSiteMode.Strict;  // skickas inte från andra webbplatser
-            options.ExpireTimeSpan = TimeSpan.FromHours(8); // en arbetsdag
+            options.ExpireTimeSpan = TimeSpan.FromHours(8); // en arbetsdag ska inte behöva logga in igen för varje request
             options.SlidingExpiration = true;               // förlängs så länge man är aktiv
 
             options.Events.OnRedirectToLogin = context =>

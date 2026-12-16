@@ -31,7 +31,7 @@ public static class AuthEndpoints
             }
 
             var result = await signInManager.PasswordSignInAsync(
-                user, request.Password, isPersistent: false, lockoutOnFailure: true);
+                user, request.Password, isPersistent: false, lockoutOnFailure: true); // isPersistent är false eftersom vi inte vill att cookien ska sparas när webbläsaren stängs
 
             if (result.IsLockedOut)
             {
