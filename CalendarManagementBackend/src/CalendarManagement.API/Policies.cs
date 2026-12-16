@@ -12,5 +12,5 @@ public static class Policies
     public const string Staff = "Staff";
     public const string AdminOnly = "AdminOnly";
 
-    public static readonly string[] StaffRoles = [Roles.Admin, Roles.Employee, Roles.Customer];
+    public static readonly string[] StaffRoles = [Roles.Admin, Roles.Employee];
 }
