@@ -18,12 +18,6 @@ public class CustomerRepository(CalendarDbContext db) : ICustomerRepository
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == id, ct);
 
-    public Task<Customer?> GetByAppUserIdAsync(
-        string appUserId,
-        CancellationToken ct = default) =>
-        db.Customers
-            .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.AppUserId == appUserId, ct);
 
     public async Task AddAsync(Customer customer, CancellationToken ct = default)
     {

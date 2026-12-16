@@ -18,6 +18,5 @@ public class Customer
     public string? ContactPerson { get; set; }
     public string? Email { get; set; }
     public string? Phone { get; set; }
-    public string? AppUserId { get; set; }
     public DateTime CreatedAt { get; set; }
 }
