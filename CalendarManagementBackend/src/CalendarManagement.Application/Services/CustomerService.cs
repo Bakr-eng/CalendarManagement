@@ -68,7 +68,6 @@ public class CustomerService(ICustomerRepository repository) : ICustomerService
         customer.ContactPerson = request.ContactPerson?.Trim();
         customer.Email = request.Email?.Trim();
         customer.Phone = request.Phone?.Trim();
-        customer.AppUserId = request.AppUserId?.Trim(); // AppUserId kan vara null
         // CreatedAt ändras inte – den sattes när kunden skapades
 
         await repository.UpdateAsync(customer, ct);
@@ -151,16 +150,7 @@ public class CustomerService(ICustomerRepository repository) : ICustomerService
             identityNumber = IdentityNumberValidator.MaskPersonalNumber(identityNumber);
         }
 
-        return new(c.Id, c.Name, c.ContactPerson, c.Email, c.Phone, c.CustomerType, identityNumber, c.AppUserId);
+        return new(c.Id, c.Name, c.ContactPerson, c.Email, c.Phone, c.CustomerType, identityNumber);
     }
-    public async Task<CustomerDto?> GetByAppUserIdAsync(
-    string appUserId,
-    CancellationToken ct = default)
-{
-    var customer = await repository.GetByAppUserIdAsync(appUserId, ct);
-
-    return customer is null
-        ? null
-        : ToDto(customer);
-}
+   
 }

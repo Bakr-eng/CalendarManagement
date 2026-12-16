@@ -6,14 +6,13 @@ export interface AuthContextValue {
   user: CurrentUser | null;
   isLoading: boolean;
   isAdmin: boolean;
-  isCustomer: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
-// Används i komponenter: const { user, isAdmin, isCustomer, logout } = useAuth();
+// Används i komponenter: const { user, isAdmin, logout } = useAuth();
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) {

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../features/auth/authContext";
 
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
@@ -19,7 +18,7 @@ import "../styles/page.css";
 import CreateActivityForm from "../features/activities/components/CreateActivityForm";
 import { ActivitySearch } from "../features/activities/components/ActivitySearch";
 import { ActivitySearchResults } from "../features/activities/components/ActivitySearchResults";
-import { formatActivityDetails, getActivities,getMyActivities,type Activity,type ActivityFilter,} from "../features/activities/services/activityService";
+import { formatActivityDetails, getActivities,type Activity,type ActivityFilter,} from "../features/activities/services/activityService";
 import { MOBILE_QUERY, useMediaQuery } from "../useMediaQuery";
 import { getActivityTypeLabel } from "../features/activities/activityTypeLabels";
 
@@ -65,7 +64,6 @@ function getActivityColor(type: string): string {
 function CalendarPage() {
   const navigate = useNavigate();
   const isMobile = useMediaQuery(MOBILE_QUERY);
-  const { isCustomer } = useAuth();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<ActivityFilter>({});
@@ -83,9 +81,7 @@ function CalendarPage() {
     // Vänta 300 ms efter senaste tangenttrycket innan vi söker,
     // så att vi inte skickar ett anrop för varje bokstav
     const timer = setTimeout(() => {
-  const loadActivities = isCustomer
-  ? getMyActivities()
-  : getActivities(filter);
+    const loadActivities = getActivities(filter);
 
   loadActivities
     .then((data) => {
@@ -109,7 +105,7 @@ function CalendarPage() {
       ignore = true;
       clearTimeout(timer);
     };
-  }, [filter, reloadKey, isCustomer]);
+  }, [filter, reloadKey]);
 
   const events = activities.map((activity) => ({
     id: activity.id.toString(),

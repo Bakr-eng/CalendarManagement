@@ -9,6 +9,5 @@ public record CustomerDto(
     string? Email,
     string? Phone,
     CustomerType CustomerType,
-    string? IdentityNumber,
-    string? AppUserId
+    string? IdentityNumber
     );

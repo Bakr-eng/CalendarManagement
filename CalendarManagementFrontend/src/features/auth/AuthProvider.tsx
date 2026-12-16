@@ -42,7 +42,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isLoading,
     isAdmin: user?.roles.includes(ADMIN_ROLE) ?? false,
-    isCustomer: user?.roles.includes("Customer") ?? false,
     login,
     logout,
   };
