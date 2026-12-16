@@ -18,7 +18,6 @@ export default function OtherInformation({ activityId }: Props) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [savedText, setSavedText] = useState("");
-  // Det kunden har skrivit via kundlänken (bara läsa här)
   const [customerNotes, setCustomerNotes] = useState("");
 
   const url = `/api/activities/${activityId}/information-fields/${encodeURIComponent("Övrigt")}`;
@@ -116,7 +115,6 @@ return (
       <p>Laddar information...</p>
     ) : (
       <>
-        {/* Kundens anteckningar – skrivs av kunden via kundlänken */}
         <div className="other-information-customer">
           <h3>Kundens anteckningar</h3>
           {customerNotes ? (
