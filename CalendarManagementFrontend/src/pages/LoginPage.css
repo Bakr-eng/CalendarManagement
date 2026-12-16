@@ -263,3 +263,10 @@ background:
     transform: translateY(0);
   }
 }
+
+
+/* Dölj Edges inbyggda "visa lösenord"-knapp – vi har en egen */
+.uv-login-password input::-ms-reveal,
+.uv-login-password input::-ms-clear {
+  display: none;
+}

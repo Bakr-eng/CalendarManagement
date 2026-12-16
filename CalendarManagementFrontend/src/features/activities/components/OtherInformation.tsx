@@ -18,6 +18,7 @@ export default function OtherInformation({ activityId }: Props) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [savedText, setSavedText] = useState("");
+  const [customerNotes, setCustomerNotes] = useState("");
 
   const url = `/api/activities/${activityId}/information-fields/${encodeURIComponent("Övrigt")}`;
 
@@ -45,6 +46,10 @@ export default function OtherInformation({ activityId }: Props) {
 
   setText(value);
   setSavedText(value);
+
+  setCustomerNotes(
+    fields.find(f => f.fieldKey === "customerNotes")?.value ?? ""
+  );
 }
       } catch {
         if (!controller.signal.aborted) {
@@ -110,6 +115,17 @@ return (
       <p>Laddar information...</p>
     ) : (
       <>
+        <div className="other-information-customer">
+          <h3>Kundens anteckningar</h3>
+          {customerNotes ? (
+            <p className="other-information-customer-text">{customerNotes}</p>
+          ) : (
+            <p className="other-information-customer-empty">
+              Kunden har inte skrivit något ännu.
+            </p>
+          )}
+        </div>
+
       {savedText ? (
   <div className="saved-information">
     <h3>Sparad information</h3>
